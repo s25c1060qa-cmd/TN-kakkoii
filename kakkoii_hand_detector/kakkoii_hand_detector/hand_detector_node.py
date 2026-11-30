@@ -1,4 +1,9 @@
-"""カメラ映像から人差し指の先端を検出し、画像上の座標を配信するノード."""
+"""カメラ映像から人差し指の先端を検出し、画像上の座標を配信するノード.
+
+あわせて、手のひらの中心と手の大きさを /hand_state に配信する（kakkoii_escape 用）。
+"""
+import math
+
 import cv2
 import mediapipe as mp
 import rclpy
@@ -6,6 +11,9 @@ from geometry_msgs.msg import Point
 from rclpy.node import Node
 
 INDEX_FINGER_TIP = 8  # MediaPipe Hands のランドマーク番号（人差し指の先端）
+WRIST = 0
+MIDDLE_FINGER_MCP = 9
+PALM = (0, 5, 9, 13, 17)  # 手首と各指の付け根（手のひらの中心を出すのに使う）
 
 
 class HandDetector(Node):
@@ -16,6 +24,7 @@ class HandDetector(Node):
         # パラメータ（launch や yaml から変更できる）
         self.declare_parameter('camera_index', 0)
         self.declare_parameter('output_topic', '/target_point')
+        self.declare_parameter('hand_state_topic', '/hand_state')
         self.declare_parameter('min_detection_confidence', 0.7)
         self.declare_parameter('min_tracking_confidence', 0.7)
         self.declare_parameter('show_window', True)
@@ -25,6 +34,8 @@ class HandDetector(Node):
         self.show_window = self.get_parameter('show_window').value
 
         self.publisher_ = self.create_publisher(Point, output_topic, 10)
+        self.state_publisher_ = self.create_publisher(
+            Point, self.get_parameter('hand_state_topic').value, 10)
 
         self.hands = mp.solutions.hands.Hands(
             max_num_hands=1,
@@ -52,6 +63,7 @@ class HandDetector(Node):
                     msg.y = float(tip.y)
                     msg.z = float(tip.z)
                     self.publisher_.publish(msg)
+                    self.publish_hand_state(hand_landmarks.landmark, frame.shape)
 
             if self.show_window:
                 cv2.imshow('Hand Detector', frame)
@@ -60,6 +72,21 @@ class HandDetector(Node):
 
         self.cap.release()
         cv2.destroyAllWindows()
+
+    def publish_hand_state(self, lm, shape):
+        """手のひらの中心 (x, y) と手の大きさ (z) を配信する.
+
+        x, y: 画像内の正規化座標（0.0〜1.0、左上が原点）
+        z: 手首〜中指の付け根の長さを画像の高さで割った値（手がカメラに近いほど大きい）
+        """
+        height, width = shape[:2]
+        msg = Point()
+        msg.x = float(sum(lm[i].x for i in PALM) / len(PALM))
+        msg.y = float(sum(lm[i].y for i in PALM) / len(PALM))
+        dx = (lm[WRIST].x - lm[MIDDLE_FINGER_MCP].x) * width / height
+        dy = lm[WRIST].y - lm[MIDDLE_FINGER_MCP].y
+        msg.z = float(math.hypot(dx, dy))
+        self.state_publisher_.publish(msg)
 
 
 def main(args=None):

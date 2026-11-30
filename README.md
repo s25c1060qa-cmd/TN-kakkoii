@@ -45,6 +45,7 @@ flowchart LR
 | `kakkoii_hand_detector` | `hand_detector` | カメラ映像から人差し指先端を検出し `/target_point` に送信 | [README](./kakkoii_hand_detector/README.md) |
 | `kakkoii_decision` | `decision` | 手の位置から置く位置を決めて `/place_target` に送信 | [README](./kakkoii_decision/README.md) |
 | `kakkoii_arm` | `pick_and_place` | `/place_target` を受け取り、ブロックをつかんでそこへ置く | [README](./kakkoii_arm/README.md) |
+| `kakkoii_escape` | `escape` / `chase` | `/hand_state` を受け取り、手からアームが逃げ回る／手を追いかける | [README](./kakkoii_escape/README.md) |
 | `kakkoii_bringup` | － | arm と decision をまとめて起動する launch と設定 yaml | [README](./kakkoii_bringup/README.md) |
 
 | トピック | 型 | 内容 |
@@ -214,6 +215,15 @@ TN-kakkoii/
 │   ├── src/pick_and_place_node.cpp
 │   ├── launch/pick_and_place.launch.py
 │   ├── config/pick_and_place.yaml
+│   ├── CMakeLists.txt / package.xml
+│   ├── README.md
+│   └── LICENSE
+├── kakkoii_escape/                  # 手から逃げる・手を追いかける（C++）
+│   ├── src/escape_node.cpp / chase_node.cpp
+│   ├── include/kakkoii_escape/      # 判断ロジック（ROSに依存しない）と共通部品
+│   ├── launch/escape.launch.py / chase.launch.py
+│   ├── config/escape.yaml / chase.yaml
+│   ├── test/test_escape_planner.cpp
 │   ├── CMakeLists.txt / package.xml
 │   ├── README.md
 │   └── LICENSE

@@ -12,6 +12,7 @@ CRANE-X7 には依存しないので、手の位置を使う他のロボット�
 | 種類 | トピック名 | 型 | 内容 |
 |---|---|---|---|
 | Publish | `/target_point` | `geometry_msgs/msg/Point` | 人差し指先端の座標。`x`, `y` は画像内の正規化座標（0.0〜1.0、左上が原点）、`z` は MediaPipe の相対深度 |
+| Publish | `/hand_state` | `geometry_msgs/msg/Point` | 手のひらの中心と大きさ。`x`, `y` は画像内の正規化座標、`z` は手首〜中指の付け根の長さ ÷ 画像の高さ（手がカメラに近いほど大きい）。`kakkoii_escape` が使う |
 
 手が映っていないときは何も配信しません。
 
@@ -21,6 +22,7 @@ CRANE-X7 には依存しないので、手の位置を使う他のロボット�
 |---|---|---|
 | `camera_index` | `0` | 使うカメラの番号（`ls /dev/video*` で確認） |
 | `output_topic` | `/target_point` | 配信先トピック |
+| `hand_state_topic` | `/hand_state` | 手のひらの中心と大きさの配信先 |
 | `min_detection_confidence` | `0.7` | 検出のしきい値 |
 | `min_tracking_confidence` | `0.7` | 追跡のしきい値 |
 | `show_window` | `true` | カメラ映像のウィンドウを表示するか |
