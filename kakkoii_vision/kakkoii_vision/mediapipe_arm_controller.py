@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Taisei Yamazaki
+# SPDX-License-Identifier: Apache 2.0
+
 import rclpy
 from rclpy.node import Node
 from rclpy.action import ActionClient
