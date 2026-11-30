@@ -162,9 +162,9 @@ public:
       y = 0.00;
     }
     if(h == 0){
-      control_arm(x,y,0.30,-180.0,0,-90.0);//ここで監視する高さを設定
+      control_arm(x,y,0.30,-180.0,0,90.0);//ここで監視する高さを設定
     }else{
-      control_arm(x,y,0.12,-180.0,0,-90.0);//ここで掴む高さを設定
+      control_arm(x,y,0.12,-180.0,0,90.0);//ここで掴む高さを設定
     }
   }
 
@@ -234,7 +234,7 @@ int main(int argc, char ** argv)
   //const double PICK_Z = 0.12;
   const double PICK_ROLL = -180.0;
   const double PICK_PITCH = 0.0;
-  const double PICK_YAW = -90.0;
+  const double PICK_YAW = 90.0;
   //ロボットの移動先
   int mx = 0;
   int my = 0;
@@ -306,16 +306,16 @@ int main(int argc, char ** argv)
         RCLCPP_INFO(node->get_logger(),"右上");
     }
     if(mx > 1){
-      mx = -(mx -1);
+      mx = 1;
     }
     if(mx < -1){
-      mx = -(mx +1);
+      mx = -1;
     }
     if(my > 1){
-      my = -(my -1);
+      my = 1;
     }
     if(my < -1){
-      my = -(my +1);
+      my= -1; 
     }
     //指定の場所まで動く
     controller.move_place(mx,my,0);

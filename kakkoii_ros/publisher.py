@@ -17,7 +17,7 @@ class MediaPipeTestPublisher(Node):
             min_detection_confidence=0.7,
             min_tracking_confidence=0.7
         )
-        self.cap = cv2.VideoCapture(0)
+        self.cap = cv2.VideoCapture(4)
 
     def run(self):
         self.get_logger().info('MediaPipe Node Started. Press "q" on the window to exit.')
