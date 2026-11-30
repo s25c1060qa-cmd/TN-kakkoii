@@ -24,6 +24,7 @@ setup(
             'arm_controller = kakkoii_vision.mediapipe_arm_controller:main',
             'block_arm_controller = kakkoii_vision.mediapipe_brock_arm_controller:main',
             'block_mediapipe_publisher_realsense = kakkoii_vision.block_mediapipe_publisher_realsense:main',
+            'color_mediapipe_publisher_realsense = kakkoii_vision.color_mediapipe_publisher_realsense:main',
         ],
     },
 )
