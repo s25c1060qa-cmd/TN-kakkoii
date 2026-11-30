@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Taisei Yamazaki
+# SPDX-FileCopyrightText: 2026 Taisei Yamazaki, Kota Takeguchi
 # SPDX-License-Identifier: Apache 2.0
 
 import math
