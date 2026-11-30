@@ -23,6 +23,7 @@ setup(
             'mediapipe_tracker = kakkoii_vision.test_mediapipe_publisher:main',
             'arm_controller = kakkoii_vision.mediapipe_arm_controller:main',
             'block_arm_controller = kakkoii_vision.mediapipe_brock_arm_controller:main',
+            'block_mediapipe_publisher_realsense = kakkoii_vision.block_mediapipe_publisher_realsense:main',
         ],
     },
 )
