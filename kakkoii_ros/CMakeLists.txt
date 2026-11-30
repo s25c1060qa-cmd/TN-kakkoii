@@ -37,9 +37,21 @@ ament_target_dependencies(kakkoii
   crane_x7_description
 )
 
+# 追いかけるプログラム（青ブロック用）
+add_executable(kakkoii_chase scripts/kakkoii_chase.cpp)
+ament_target_dependencies(kakkoii_chase
+  rclcpp
+  moveit_ros_planning_interface
+  geometry_msgs
+  angles
+  tf2_geometry_msgs
+  crane_x7_description
+)
+
 # インストール設定（ビルド後に実行ファイルとlaunchを所定の位置に配置する）
 install(TARGETS
   kakkoii
+  kakkoii_chase
   DESTINATION lib/${PROJECT_NAME}
 )
 
