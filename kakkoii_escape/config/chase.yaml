@@ -1,0 +1,47 @@
+# kakkoii_escape の chase（手を追いかける）の設定（単位は m, 秒）
+# 小数のパラメータは必ず「0.0」「1.0」のように小数点を付けて書く（付けないと型エラーになる）
+chase:
+  ros__parameters:
+    input_topic: /hand_state
+
+    # ---- 追いかける範囲（無理なく動ける範囲）。この中に格子状の移動先候補を作る
+    # 追いかけるときは細かく動けた方が手にぴったり付いていけるので 5x5（約 5cm 間隔）
+    workspace:
+      x_min: 0.15
+      x_max: 0.35
+      y_min: -0.13
+      y_max: 0.13
+      z: 0.30
+      grid_nx: 5
+      grid_ny: 5
+    rest_index: 12       # 初期位置・手がいないときに戻る候補。12 = (0.25, 0.00)
+
+    # ---- 手先の姿勢 [deg]（kakkoii_arm と同じ下向き）
+    roll: -180.0
+    pitch: 0.0
+    yaw: -90.0
+
+    # ---- カメラ画像 → ロボット座標（escape.yaml と同じ値にする）
+    image:
+      x_at_top: 0.45
+      x_at_bottom: 0.10
+      y_at_left: 0.25
+      y_at_right: -0.25
+
+    use_scale: false     # 追いかけるときは手の大きさは使わない
+
+    # ---- 追いかけ方
+    chase:
+      lookahead: 0.3            # 何秒先の手の位置を狙うか（先回り）
+      switch_margin: 0.03       # 今の目標よりこれ以上手に近い候補でないと乗り換えない
+      full_speed_distance: 0.20 # 手との距離がこれ以上なら最高速
+
+    # ---- 動き
+    loop_rate: 20.0
+    hand_timeout: 0.4
+    idle_timeout: 3.0
+    min_command_interval: 0.5 # 行き先を変える最短間隔（短いとカクカク止まりやすい）
+    planning_time: 0.5
+    velocity_min: 0.2         # 手のすぐ近くにいるとき
+    velocity_max: 0.6         # 手から離れているとき
+    velocity_idle: 0.2
