@@ -1,0 +1,5 @@
+# インストール
+sudo apt install ros-jazzy-v4l2-camera
+
+# 起動
+ros2 run v4l2_camera v4l2_camera_node
