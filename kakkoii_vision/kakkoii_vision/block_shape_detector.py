@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Kota Takeguchi
+# SPDX-License-Identifier: Apache 2.0
+
 import math
 import os
 import cv2
