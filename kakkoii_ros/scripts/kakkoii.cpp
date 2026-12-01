@@ -215,8 +215,7 @@ int fing_place(double x, double y){
 }
 
 
-int main(int argc, char ** argv)
-{
+int main(int argc, char ** argv){
   rclcpp::init(argc, argv);
   rclcpp::NodeOptions node_options;
   node_options.automatically_declare_parameters_from_overrides(true);
@@ -250,7 +249,6 @@ int main(int argc, char ** argv)
   controller.control_arm(PICK_X, PICK_Y, LIFTING_HEIGHT, PICK_ROLL, PICK_PITCH, PICK_YAW);
   //最初のデータを待機
     RCLCPP_INFO(node->get_logger(), "Waiting for new target point data...");
-    while(1){
       controller.reset_command();
       while (rclcpp::ok() && !controller.is_command_received()) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -343,15 +341,15 @@ int main(int argc, char ** argv)
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
       }
       // 3. 受け取ったx軸の値を判定
-      double x_value = controller.get_received_x();
-      double y_value = controller.get_received_y();
+      x_value = controller.get_received_x();
+      y_value = controller.get_received_y();
     // ピック動作（掴みに行く）
     controller.move_place(mx,my,1);
     controller.move_gripper_angle(PickAndPlace::GRIPPER_GRASP);
     controller.move_place(mx,my,0);
 
     dx =mx; dy =my;
-  }
+  }  
 
   // 終了動作
   controller.clear_constraints();
@@ -359,4 +357,5 @@ int main(int argc, char ** argv)
   rclcpp::shutdown();
   spin_thread.join();
   return 0;
+ 
 }
