@@ -169,7 +169,7 @@ public:
   }
 
 private:
-  void command_callback(const geometry_msgs::msg::Point::SharedPtr msg)
+void command_callback(const geometry_msgs::msg::Point::SharedPtr msg)
   {
     received_x_ = msg->x;
     received_y_ = msg->y;
@@ -185,7 +185,6 @@ private:
   std::atomic<double> received_y_;
   std::atomic<bool> command_received_;
 };
-
 //検知した座標によって番号を返す関数。(真ん中上から時計回りに、1,2,3,4,5,6,7,8)
 int fing_place(double x, double y){
   double nx = x -0.5;
@@ -215,7 +214,8 @@ int fing_place(double x, double y){
 }
 
 
-int main(int argc, char ** argv){
+int main(int argc, char ** argv)
+{
   rclcpp::init(argc, argv);
   rclcpp::NodeOptions node_options;
   node_options.automatically_declare_parameters_from_overrides(true);
@@ -249,6 +249,7 @@ int main(int argc, char ** argv){
   controller.control_arm(PICK_X, PICK_Y, LIFTING_HEIGHT, PICK_ROLL, PICK_PITCH, PICK_YAW);
   //最初のデータを待機
     RCLCPP_INFO(node->get_logger(), "Waiting for new target point data...");
+    while(1){
       controller.reset_command();
       while (rclcpp::ok() && !controller.is_command_received()) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -256,7 +257,9 @@ int main(int argc, char ** argv){
       // 3. 受け取ったx軸の値を判定
       x_value = controller.get_received_x();
       y_value = controller.get_received_y();
-
+      if(x_value > 0 || y_value >0)
+        break;
+    }
     controller.move_place(dx,dy,1);
     controller.move_gripper_angle(PickAndPlace::GRIPPER_GRASP);
     controller.move_place(dx,dy,0);  
@@ -264,14 +267,17 @@ int main(int argc, char ** argv){
 
   while (rclcpp::ok()) {
     RCLCPP_INFO(node->get_logger(), "Waiting for new target point data...");
-    controller.reset_command();
+    while(1){
+      controller.reset_command();
       while (rclcpp::ok() && !controller.is_command_received()) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
       }
       // 3. 受け取ったx軸の値を判定
       x_value = controller.get_received_x();
       y_value = controller.get_received_y();
-      
+      if(x_value > 0 || y_value >0)
+        break;
+    }
     //動かす位置の決定
     if (fing_place(x_value,y_value)==6){
         mx += 1; my += 1;
@@ -299,57 +305,67 @@ int main(int argc, char ** argv){
         RCLCPP_INFO(node->get_logger(),"右上");
     }
     if(mx > 1){
-      mx = -(mx -1);
+      mx = 1;
     }
     if(mx < -1){
-      mx = -(mx +1);
+      mx = -1;
     }
     if(my > 1){
-      my = -(my -1);
+      my = 1;
     }
     if(my < -1){
-      my = -(my +1);
+      my= -1; 
     }
     //指定の場所まで動く
     controller.move_place(mx,my,0);
-    //手の情報を受け取る
-    x_value = -1;
-    y_value = -1;
     const rclcpp::Time start_time = node->now();
+
     while (rclcpp::ok() && (node->now() - start_time).seconds() < 3.0) {
+      // 1秒間だけ繰り返したい処理
       controller.reset_command();
+     RCLCPP_INFO(node->get_logger(), "Waiting for new target point data...");
       while (rclcpp::ok() && !controller.is_command_received()) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
       }
-      // 3. 受け取ったx軸の値を判定
+      if (!rclcpp::ok()) {
+        break;
+      }
+
       x_value = controller.get_received_x();
       y_value = controller.get_received_y();
-      if(x_value > 0 || y_value > 0)
+      if(x_value > 0 || y_value >0){
         break;
+      }
       std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
-    if(x_value > 0 || y_value > 0)
+    if(x_value > 0 || y_value >0){
+      dx =mx; dy =my;
       continue;
+    }
     //置く
     controller.move_place(mx,my,1);
     controller.move_gripper_angle(PickAndPlace::GRIPPER_OPEN);
     controller.move_place(mx,my,0);
     
     RCLCPP_INFO(node->get_logger(), "Waiting for new target point data...");
+    while(1){
       controller.reset_command();
       while (rclcpp::ok() && !controller.is_command_received()) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
       }
       // 3. 受け取ったx軸の値を判定
-      x_value = controller.get_received_x();
-      y_value = controller.get_received_y();
+      double x_value = controller.get_received_x();
+      double y_value = controller.get_received_y();
+      if(x_value > 0 || y_value >0)
+        break;
+    }
     // ピック動作（掴みに行く）
     controller.move_place(mx,my,1);
     controller.move_gripper_angle(PickAndPlace::GRIPPER_GRASP);
     controller.move_place(mx,my,0);
 
     dx =mx; dy =my;
-  }  
+  }
 
   // 終了動作
   controller.clear_constraints();
@@ -357,5 +373,4 @@ int main(int argc, char ** argv){
   rclcpp::shutdown();
   spin_thread.join();
   return 0;
- 
 }
