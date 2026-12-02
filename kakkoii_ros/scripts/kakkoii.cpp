@@ -279,7 +279,7 @@ int main(int argc, char ** argv)
         break;
     }
     //動かす位置の決定
-    if (fing_place(x_value,y_value)==6){
+    /*if (fing_place(x_value,y_value)==6){
         mx += 1; my += 1;
         RCLCPP_INFO(node->get_logger(),"左下");
       } else if(fing_place(x_value,y_value)==7) {
@@ -303,19 +303,21 @@ int main(int argc, char ** argv)
       } else if(fing_place(x_value,y_value)==2) {
         mx += -1;my += -1;
         RCLCPP_INFO(node->get_logger(),"右上");
-    }
-    if(mx > 1){
-      mx = 1;
-    }
-    if(mx < -1){
-      mx = -1;
-    }
-    if(my > 1){
-      my = 1;
-    }
-    if(my < -1){
-      my= -1; 
-    }
+    }*/
+   switch(fing_place(x_value,y_value)){
+    case 1 : mx += 0; my += -1; break;
+    case 2 : mx += -1; my += -1; break;
+    case 3 : mx += -1; my += 0; break;
+    case 4 : mx += -1; my += 1; break;
+    case 5 : mx += 0; my += 1; break;
+    case 6 : mx += 1; my += 1; break;
+    case 7 : mx += 1; my += 0; break;
+    case 8 : mx += 1; my += -1; break;
+   }
+    if(mx > 1) mx = 1;
+    if(mx < -1) mx = -1;
+    if(my > 1) my = 1;
+    if(my < -1) my= -1; 
     //指定の場所まで動く
     controller.move_place(mx,my,0);
     const rclcpp::Time start_time = node->now();
