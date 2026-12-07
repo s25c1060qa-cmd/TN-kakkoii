@@ -1,16 +1,10 @@
-# 画像処理プログラム一覧
-block_mediapipe_publisher_realsense.py: ブロックを検知するプログラム。ブロックの位置、向きを検知する。
-color_mediapipe_publisher_realsense.py: ブロックの色を検知するプログラム。ブロックの色が赤か青かという２色を検知する。
-test_mediapipe_publisher_realsense.py: 指を検知するプログラム。手全体が映った状態の人差し指を検知する。
+# kakkoii_vision
 
-## 動作環境
-
-## セットアップ方法
-
-## 使い方
-
-## テスト結果
-
-## ライセンス
-- このリポジトリは Apache License 2.0 のもとで公開されています。
-- © 2026 竹口昊汰　山崎大成
+## 概要・含まれるノード一覧
+## 必要なライブラリ・フォント・カメラパッケージのインストール
+  - python3-pil / fonts-noto-cjk
+  - mediapipe<0.10.30 / numpy<2 / opencv-contrib-python<4.11
+  - ros-jazzy-v4l2-camera
+## ビルド方法（colcon build --packages-select kakkoii_vision）
+## 起動手順（ターミナル1: カメラ / ターミナル2: 認識ノード / ターミナル3: 受信確認）
+## 環境競合・トラブル対策（venv解除・再インストール・クリーンビルド）
