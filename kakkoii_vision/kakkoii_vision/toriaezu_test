@@ -21,3 +21,19 @@ source install/setup.bash
 
 # 4. テスト実行！
 ros2 run kakkoi_vision vision_timer_test
+
+#クリーンビルド
+# 1. ワークスペースのトップに移動
+cd ~/ros2_ws
+
+# 2. kakkoii_vision の古いビルド生成物を削除
+rm -rf build/kakkoii_vision install/kakkoii_vision
+
+# 3. クリーンな状態でビルド
+colcon build --packages-select kakkoii_vision
+
+# 4. パスを再読み込み
+source install/setup.bash
+
+# 5. 実行！
+ros2 run kakkoii_vision vision_timer_test
