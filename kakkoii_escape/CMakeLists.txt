@@ -32,7 +32,16 @@ ament_target_dependencies(chase
   tf2_geometry_msgs
 )
 
-install(TARGETS escape chase
+add_executable(carry src/carry_node.cpp)
+ament_target_dependencies(carry
+  rclcpp
+  moveit_ros_planning_interface
+  geometry_msgs
+  angles
+  tf2_geometry_msgs
+)
+
+install(TARGETS escape chase carry
   DESTINATION lib/${PROJECT_NAME}
 )
 install(DIRECTORY include/

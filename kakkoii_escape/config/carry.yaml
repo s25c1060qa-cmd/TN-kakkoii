@@ -1,0 +1,82 @@
+# kakkoii_escape の carry（統合：赤は手から逃げる・青は手を追いかける）の設定（単位は m, 秒）
+# 小数のパラメータは必ず「0.0」「1.0」のように小数点を付けて書く（付けないと型エラーになる）
+carry:
+  ros__parameters:
+    input_topic: /hand_state     # 手（kakkoii_hand_detector）
+    color_topic: /block_color    # ブロックの色（color_mediapipe_publisher_realsense をリマップ）
+
+    # ---- ピック・プレース（kakkoii_bringup/config/kakkoii.yaml と同じ値にする）
+    pick_x: 0.25
+    pick_y: 0.0
+    pick_z: 0.12
+    place_z: 0.13
+    clear_time: 1.0                  # 手を引っ込めてから何秒でつかみに行くか
+    require_hand_before_pick: true   # 人がブロックを置きに来た（手が見えた）あとでないとつかまない
+
+    # ---- 運ぶ範囲（escape.yaml / chase.yaml と同じ）。z が運ぶ高さ
+    workspace:
+      x_min: 0.15
+      x_max: 0.35
+      y_min: -0.13
+      y_max: 0.13
+      z: 0.30
+
+    # ---- 手先の姿勢 [deg]（kakkoii_arm と同じ下向き）
+    roll: -180.0
+    pitch: 0.0
+    yaw: -90.0
+
+    # ---- カメラ画像 → ロボット座標（escape.yaml と同じ値。要キャリブレーション）
+    image:
+      x_at_top: 0.45
+      x_at_bottom: 0.10
+      y_at_left: 0.25
+      y_at_right: -0.25
+
+    use_scale: true
+    scale_far: 0.10
+    scale_near: 0.30
+
+    # ---- ブロックの色の決め方
+    color:
+      # ピック位置のブロックが映る範囲 [u_min, u_max, v_min, v_max]（画像の正規化座標）。
+      # 置いたあとのブロックを拾わないよう、実機ではピック位置のまわりだけに狭める
+      roi: [0.0, 1.0, 0.0, 1.0]
+      window: 1.0       # 直近何秒の検出で多数決するか
+      min_count: 10     # その間に最低何回検出されたら決めるか
+      min_ratio: 0.8    # 同じ色がこの割合以上なら、その色に決める
+
+    # ---- いつ置くか
+    place:
+      delay: 3.0             # 手が見えなくなってから何秒で置くか
+      no_hand_timeout: 20.0  # 手が一度も来なければ、この秒数でその場に置く
+
+    # ---- 赤：逃げ方（escape.yaml の planner.* と同じ）
+    escape:
+      grid: 3
+      danger_radius: 0.12
+      alert_radius: 0.22
+      approach_speed_threshold: 0.05
+      closeness_threshold: 0.7
+      lookahead: 0.4
+      away_cap: 0.35
+      w_away: 1.0
+      w_travel: 0.3
+      w_cross: 1.5
+      switch_margin: 0.03
+
+    # ---- 青：追いかけ方（chase.yaml の chase.* と同じ）
+    chase:
+      grid: 5
+      lookahead: 0.3
+      switch_margin: 0.03
+      full_speed_distance: 0.20
+
+    # ---- 動き
+    loop_rate: 20.0
+    hand_timeout: 0.4
+    min_command_interval: 0.4
+    planning_time: 0.5
+    velocity_min: 0.2
+    velocity_max: 0.6         # ブロックを持っているので escape 単体（0.8）より控えめ
+    velocity_idle: 0.2
