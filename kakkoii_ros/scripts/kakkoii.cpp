@@ -162,14 +162,14 @@ public:
       y = 0.00;
     }
     if(h == 0){
-      control_arm(x,y,0.30,-180.0,0,90.0);//ここで監視する高さを設定
+      control_arm(x,y,0.30,-180.0,0,-90.0);//ここで監視する高さを設定
     }else{
-      control_arm(x,y,0.12,-180.0,0,90.0);//ここで掴む高さを設定
+      control_arm(x,y,0.12,-180.0,0,-90.0);//ここで掴む高さを設定
     }
   }
 
 private:
-  void command_callback(const geometry_msgs::msg::Point::SharedPtr msg)
+void command_callback(const geometry_msgs::msg::Point::SharedPtr msg)
   {
     received_x_ = msg->x;
     received_y_ = msg->y;
@@ -185,7 +185,6 @@ private:
   std::atomic<double> received_y_;
   std::atomic<bool> command_received_;
 };
-
 //検知した座標によって番号を返す関数。(真ん中上から時計回りに、1,2,3,4,5,6,7,8)
 int fing_place(double x, double y){
   double nx = x -0.5;
@@ -234,7 +233,7 @@ int main(int argc, char ** argv)
   //const double PICK_Z = 0.12;
   const double PICK_ROLL = -180.0;
   const double PICK_PITCH = 0.0;
-  const double PICK_YAW = 90.0;
+  const double PICK_YAW = -90.0;
   //ロボットの移動先
   int mx = 0;
   int my = 0;
@@ -280,7 +279,7 @@ int main(int argc, char ** argv)
         break;
     }
     //動かす位置の決定
-    if (fing_place(x_value,y_value)==6){
+    /*if (fing_place(x_value,y_value)==6){
         mx += 1; my += 1;
         RCLCPP_INFO(node->get_logger(),"左下");
       } else if(fing_place(x_value,y_value)==7) {
@@ -304,33 +303,43 @@ int main(int argc, char ** argv)
       } else if(fing_place(x_value,y_value)==2) {
         mx += -1;my += -1;
         RCLCPP_INFO(node->get_logger(),"右上");
-    }
-    if(mx > 1){
-      mx = 1;
-    }
-    if(mx < -1){
-      mx = -1;
-    }
-    if(my > 1){
-      my = 1;
-    }
-    if(my < -1){
-      my= -1; 
-    }
+    }*/
+   switch(fing_place(x_value,y_value)){
+    case 1 : mx += 0; my += -1; break;
+    case 2 : mx += -1; my += -1; break;
+    case 3 : mx += -1; my += 0; break;
+    case 4 : mx += -1; my += 1; break;
+    case 5 : mx += 0; my += 1; break;
+    case 6 : mx += 1; my += 1; break;
+    case 7 : mx += 1; my += 0; break;
+    case 8 : mx += 1; my += -1; break;
+   }
+    if(mx > 1) mx = 1;
+    if(mx < -1) mx = -1;
+    if(my > 1) my = 1;
+    if(my < -1) my= -1; 
     //指定の場所まで動く
     controller.move_place(mx,my,0);
-    //手の情報を受け取る
-    controller.reset_command();
-    RCLCPP_INFO(node->get_logger(), "Waiting for new target point data...");
-    while (rclcpp::ok() && !controller.is_command_received()) {
-      std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    }
-    if (!rclcpp::ok()) {
-      break;
-    }
+    const rclcpp::Time start_time = node->now();
 
-    x_value = controller.get_received_x();
-    y_value = controller.get_received_y();
+    while (rclcpp::ok() && (node->now() - start_time).seconds() < 3.0) {
+      // 1秒間だけ繰り返したい処理
+      controller.reset_command();
+     RCLCPP_INFO(node->get_logger(), "Waiting for new target point data...");
+      while (rclcpp::ok() && !controller.is_command_received()) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+      }
+      if (!rclcpp::ok()) {
+        break;
+      }
+
+      x_value = controller.get_received_x();
+      y_value = controller.get_received_y();
+      if(x_value > 0 || y_value >0){
+        break;
+      }
+      std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
     if(x_value > 0 || y_value >0){
       dx =mx; dy =my;
       continue;

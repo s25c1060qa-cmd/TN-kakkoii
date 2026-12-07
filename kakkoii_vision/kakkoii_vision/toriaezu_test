@@ -5,3 +5,35 @@ sudo apt install ros-jazzy-v4l2-camera
 ros2 run v4l2_camera v4l2_camera_node
 
 ros2 run v4l2_camera v4l2_camera_node --ros-args -r /image_raw:=/camera/camera/color/image_raw
+
+#pkg
+ros2 pkg create --build-type ament_cmake crane_x7_vision_control --dependencies rclcpp geometry_msgs
+
+#vision_timer_test.cppの実行
+# 1. ワークスペースのトップへ移動
+cd ~/ros2_ws
+
+# 2. 新しく作ったパッケージを指定してビルド
+colcon build --packages-select kakkoii_vision
+
+# 3. ターミナルに新しいパッケージを認識させる
+source install/setup.bash
+
+# 4. テスト実行！
+ros2 run kakkoi_vision vision_timer_test
+
+#クリーンビルド
+# 1. ワークスペースのトップに移動
+cd ~/ros2_ws
+
+# 2. kakkoii_vision の古いビルド生成物を削除
+rm -rf build/kakkoii_vision install/kakkoii_vision
+
+# 3. クリーンな状態でビルド
+colcon build --packages-select kakkoii_vision
+
+# 4. パスを再読み込み
+source install/setup.bash
+
+# 5. 実行！
+ros2 run kakkoii_vision vision_timer_test
