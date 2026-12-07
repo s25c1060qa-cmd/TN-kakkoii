@@ -11,6 +11,10 @@
 
   <exec_depend>kakkoii_arm</exec_depend>
   <exec_depend>kakkoii_decision</exec_depend>
+  <exec_depend>kakkoii_escape</exec_depend>
+  <exec_depend>kakkoii_hand_detector</exec_depend>
+  <exec_depend>kakkoii_vision</exec_depend>
+  <exec_depend>v4l2_camera</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
 
