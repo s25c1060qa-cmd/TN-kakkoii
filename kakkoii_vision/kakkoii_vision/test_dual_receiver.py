@@ -1,23 +1,30 @@
-
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Point
 from std_msgs.msg import Float32MultiArray
 
 
-class DualReceiverTestNode(Node):
+class TripleReceiverTestNode(Node):
     def __init__(self):
-        super().__init__('dual_receiver_test_node')
+        super().__init__('triple_receiver_test_node')
 
-        # 1. MediaPipe（または色検知）からの /target_point を受信
-        self.sub_point = self.create_subscription(
+        # 1. 指（MediaPipe）からの /target_point を受信
+        self.sub_finger = self.create_subscription(
             Point,
             '/target_point',
-            self.point_callback,
+            self.finger_callback,
             10
         )
 
-        # 2. ブロック認識からの /target_block_info を受信
+        # 2. カラー検知からの /target_color_point を受信（★追加）
+        self.sub_color = self.create_subscription(
+            Point,
+            '/target_color_point',
+            self.color_callback,
+            10
+        )
+
+        # 3. ブロック認識からの /target_block_info を受信
         self.sub_block = self.create_subscription(
             Float32MultiArray,
             '/target_block_info',
@@ -25,17 +32,23 @@ class DualReceiverTestNode(Node):
             10
         )
 
-        self.get_logger().info('=== 同時受信テスト起動（タイマーなし） ===')
-        self.get_logger().info('/target_point と /target_block_info の待機中...')
+        self.get_logger().info('=== 3系統（指・カラー・ブロック）同時受信テスト起動 ===')
 
-    # /target_point（指・色）受信時の処理
-    def point_callback(self, msg: Point):
+    # 指（MediaPipe）受信時の処理
+    def finger_callback(self, msg: Point):
         self.get_logger().info(
-            f'[Point(指/色)] x: {msg.x:.3f}, y: {msg.y:.3f}, z(距離/ID): {msg.z:.3f}',
-            throttle_duration_sec=0.5  # ログが速すぎないよう0.5秒に1回表示
+            f'[Finger(指)]   x: {msg.x:.3f}, y: {msg.y:.3f}, z: {msg.z:.3f}',
+            throttle_duration_sec=0.5
         )
 
-    # /target_block_info（ブロック認識）受信時の処理
+    # カラー検知受信時の処理（★追加）
+    def color_callback(self, msg: Point):
+        self.get_logger().info(
+            f'[Color(色)]    x: {msg.x:.3f}, y: {msg.y:.3f}, z(ID): {msg.z:.3f}',
+            throttle_duration_sec=0.5
+        )
+
+    # ブロック認識受信時の処理
     def block_callback(self, msg: Float32MultiArray):
         if len(msg.data) < 5:
             return
@@ -48,14 +61,14 @@ class DualReceiverTestNode(Node):
         depth_m = msg.data[5] if len(msg.data) >= 6 else 0.0
 
         self.get_logger().info(
-            f'[Block(四角)] 位置:({norm_x:.2f}, {norm_y:.2f}) 距離:{depth_m:.2f}m 角度:{angle:.0f}° 幅:{width:.0f}px [{is_locked}]',
-            throttle_duration_sec=0.5  # 同じく0.5秒に1回表示
+            f'[Block(四角)]  位置:({norm_x:.2f}, {norm_y:.2f}) 距離:{depth_m:.2f}m 角度:{angle:.0f}° 幅:{width:.0f}px [{is_locked}]',
+            throttle_duration_sec=0.5
         )
 
 
 def main(args=None):
     rclpy.init(args=args)
-    node = DualReceiverTestNode()
+    node = TripleReceiverTestNode()
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
