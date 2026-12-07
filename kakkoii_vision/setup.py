@@ -26,6 +26,7 @@ setup(
             'block_mediapipe_publisher_realsense = kakkoii_vision.block_mediapipe_publisher_realsense:main',
             'color_mediapipe_publisher_realsense = kakkoii_vision.color_mediapipe_publisher_realsense:main',
             'test_mediapipe_publisher_realsense = kakkoii_vision.test_mediapipe_publisher_realsense:main',
+            'vision_timer_test = kakkoii_vision.vision_timer_test:main',
         ],
     },
 )
