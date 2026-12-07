@@ -27,6 +27,7 @@
 //       [3] 赤なら逃げる / 青なら追いかける（手が見えている間ずっと）
 //       [4] 手が place_delay 秒見えなくなったら、その場に置いて [1] へ
 
+#include <atomic>
 #include <chrono>
 #include <memory>
 #include <mutex>
@@ -234,12 +235,23 @@ int main(int argc, char ** argv)
   // ---------------------------------------------------------------- 入力
   HandInput hand(node);
 
+  // 受信件数（届いているかの確認用。待機中のログに出す）
+  std::atomic<int> hand_msgs{0};
+  std::atomic<int> color_msgs{0};
+  std::atomic<int> color_msgs_in_roi{0};
+  std::atomic<double> last_color_id{-1.0};
+  auto hand_count_sub = node->create_subscription<geometry_msgs::msg::Point>(
+    hand.topic(), 10, [&](const geometry_msgs::msg::Point::SharedPtr) {++hand_msgs;});
+
   std::mutex vote_mutex;
   auto color_sub = node->create_subscription<geometry_msgs::msg::Point>(
     color_topic, 10, [&](const geometry_msgs::msg::Point::SharedPtr msg) {
+      ++color_msgs;
+      last_color_id = msg->z;
       if (!roi.contains(msg->x, msg->y)) {
         return;  // ピック位置以外に映ったブロック（置いたブロックなど）は数えない
       }
+      ++color_msgs_in_roi;
       std::lock_guard<std::mutex> lock(vote_mutex);
       vote.add(kakkoii_escape::color_from_id(msg->z), hand.now());
     });
@@ -283,9 +295,25 @@ int main(int argc, char ** argv)
         break;
       }
       if (now - last_log > 3.0) {
+        // 直近 3 秒に届いた件数も出す（0 件ならトピックが carry まで来ていない）
+        const int nh = hand_msgs.exchange(0);
+        const int nc = color_msgs.exchange(0);
+        const int nr = color_msgs_in_roi.exchange(0);
         RCLCPP_INFO(
-          log, "    待機中（色: %s, 手が来た: %s）", kakkoii_escape::color_name(color),
-          hand_came ? "はい" : "まだ");
+          log, "    待機中（色: %s, 手が来た: %s）｜直近3秒の受信 手 %d 件, 色 %d 件（範囲内 %d 件）, 最後の色番号 %.1f",
+          kakkoii_escape::color_name(color), hand_came ? "はい" : "まだ", nh, nc, nr,
+          last_color_id.load());
+        if (nh == 0) {
+          RCLCPP_WARN(log, "    %s が届いていません（手の認識ノードが動いているか、手が映っているか確認）",
+            hand.topic().c_str());
+        }
+        if (nc == 0) {
+          RCLCPP_WARN(log, "    %s が届いていません（色の認識ノードが /block_color に出しているか確認）",
+            color_topic.c_str());
+        } else if (nr > 0 && color == BlockColor::kNone) {
+          RCLCPP_WARN(log, "    色は届いていますが、1 秒に %ld 件未満か、赤と青が混ざっていて決まりません",
+            static_cast<long>(param<int64_t>(node, "color.min_count", 10)));
+        }
         last_log = now;
       }
       rate.sleep();

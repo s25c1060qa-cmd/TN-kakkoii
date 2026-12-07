@@ -1,24 +1,21 @@
-"""統合デモ：1 台のカメラで手とブロックの色を判断し、色によって手が近づいたときの動きを変える.
+"""統合デモ：1 台のカメラ（スマホ）で手とブロックの色を判断し、色によって手が近づいたときの動きを変える.
 
-カメラの映像を /camera/camera/color/image_raw に 1 本だけ流し、
-手の認識（kakkoii_hand_detector）と色の認識（kakkoii_vision）が両方それを読む。
-
-起動するもの
-  - カメラ（camera 引数で選ぶ）
-      v4l2      : スマホ（USB でつないで /dev/videoN として見えるもの）や Webカメラ → v4l2_camera_node
-      direct    : hand_detector が camera_index / camera_url を直接開き、映像を配信する
-      realsense : RealSense D435
-  - kakkoii_hand_detector  手の認識 → /hand_state
-  - kakkoii_vision の色認識 color_mediapipe_publisher_realsense → /block_color にリマップ
-  - kakkoii_escape の carry 赤は手から逃げる・青は手を追いかける
+既定（vision:=hub）では、つなぎ役ノード vision_hub がカメラを 1 人で開き、
+手 → /hand_state、色 → /block_color を出して carry に渡す。映像も /camera/camera/color/image_raw に
+配信するので、チームの RealSense 用ノード（ブロックの位置・向きの認識など）も同じ映像で動かせる。
 
 例
-  # 実機・スマホ（/dev/video0）
-  ros2 launch kakkoii_bringup kakkoii_carry.launch.py video_device:=/dev/video0
-  # 実機・設定ファイルを指定
+  # 実機・スマホ（/dev/video4）
+  ros2 launch kakkoii_bringup kakkoii_carry.launch.py
+  # 実機・遅く高い設定で
   ros2 launch kakkoii_bringup kakkoii_carry.launch.py params_file:=$HOME/carry_real.yaml
+  # カメラ番号を変える / URL の映像を使う（WSL など）
+  ros2 launch kakkoii_bringup kakkoii_carry.launch.py camera_index:=0
+  ros2 launch kakkoii_bringup kakkoii_carry.launch.py camera_url:=http://172.21.80.1:8080/stream.mjpg
   # Gazebo
   ros2 launch kakkoii_bringup kakkoii_carry.launch.py use_sim_time:=true
+
+vision:=separate にすると、前の方式（v4l2_camera＋hand_detector＋チームの色認識ノード）で動く。
 """
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
@@ -37,52 +34,45 @@ def launch_setup(context, *args, **kwargs):
     def flag(name):
         return arg(name).lower() == 'true'
 
-    camera = arg('camera')
     use_sim_time = flag('use_sim_time')
     actions = []
 
-    # ---- カメラ → IMAGE_TOPIC
-    if camera == 'v4l2':
+    if arg('vision') == 'hub':
+        # ---- つなぎ役：カメラ 1 台で手と色を判断
+        actions.append(Node(
+            package='kakkoii_hand_detector',
+            executable='vision_hub',
+            name='vision_hub',
+            output='screen',
+            parameters=[{
+                'camera_index': int(arg('camera_index')),
+                'camera_url': arg('camera_url'),
+                'image_topic': arg('image_topic'),
+                'publish_image': True,
+                'image_out_topic': IMAGE_TOPIC,
+                'publish_target_point': flag('publish_target_point'),
+                'mirror': flag('mirror'),
+                'use_sim_time': use_sim_time,
+            }],
+        ))
+    else:
+        # ---- 前の方式：v4l2_camera → 手の認識・チームの色認識
         actions.append(Node(
             package='v4l2_camera',
             executable='v4l2_camera_node',
             name='camera',
             output='screen',
-            parameters=[{
-                'video_device': arg('video_device'),
-                'image_size': [640, 480],
-            }],
+            parameters=[{'video_device': f'/dev/video{arg("camera_index")}',
+                         'image_size': [640, 480]}],
             remappings=[('/image_raw', IMAGE_TOPIC)],
         ))
-    elif camera == 'realsense':
-        actions.append(IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(PathJoinSubstitution(
-                [FindPackageShare('realsense2_camera'), 'launch', 'rs_launch.py'])),
-            launch_arguments={'align_depth.enable': 'true'}.items(),
-        ))
-
-    # ---- 手の認識
-    if flag('start_hand_detector'):
-        if camera == 'direct':
-            hand_params = {
-                'camera_index': int(arg('camera_index')),
-                'camera_url': arg('camera_url'),
-                'publish_image': True,
-                'image_out_topic': IMAGE_TOPIC,
-            }
-        else:
-            hand_params = {'image_topic': IMAGE_TOPIC}
-        hand_params['use_sim_time'] = use_sim_time
         actions.append(Node(
             package='kakkoii_hand_detector',
             executable='hand_detector',
             name='hand_detector',
             output='screen',
-            parameters=[hand_params],
+            parameters=[{'image_topic': IMAGE_TOPIC, 'use_sim_time': use_sim_time}],
         ))
-
-    # ---- ブロックの色の認識（同じ映像を読む。/target_point ではなく /block_color に出す）
-    if flag('start_color_detector'):
         actions.append(Node(
             package='kakkoii_vision',
             executable='color_mediapipe_publisher_realsense',
@@ -91,15 +81,25 @@ def launch_setup(context, *args, **kwargs):
             remappings=[('/target_point', '/block_color')],
         ))
 
+    # ---- チームのブロック認識（位置・向き → /target_block_info）も同じ映像で動かす場合
+    if flag('start_block_detector'):
+        actions.append(Node(
+            package='kakkoii_vision',
+            executable='block_mediapipe_publisher_realsense',
+            name='block_detector',
+            output='screen',
+        ))
+
     # ---- アーム（carry）
-    actions.append(IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(PathJoinSubstitution(
-            [FindPackageShare('kakkoii_escape'), 'launch', 'carry.launch.py'])),
-        launch_arguments={
-            'use_sim_time': 'true' if use_sim_time else 'false',
-            'params_file': LaunchConfiguration('params_file'),
-        }.items(),
-    ))
+    if flag('start_carry'):
+        actions.append(IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(PathJoinSubstitution(
+                [FindPackageShare('kakkoii_escape'), 'launch', 'carry.launch.py'])),
+            launch_arguments={
+                'use_sim_time': 'true' if use_sim_time else 'false',
+                'params_file': LaunchConfiguration('params_file'),
+            }.items(),
+        ))
     return actions
 
 
@@ -109,23 +109,27 @@ def generate_launch_description():
             'use_sim_time', default_value='false', choices=['true', 'false'],
             description='Gazebo で動かすときは true にする'),
         DeclareLaunchArgument(
-            'camera', default_value='v4l2', choices=['v4l2', 'direct', 'realsense', 'none'],
-            description='v4l2: スマホ/Webカメラ（/dev/videoN）, direct: hand_detector が直接開く, '
-                        'realsense: RealSense, none: カメラを起動しない'),
+            'vision', default_value='hub', choices=['hub', 'separate'],
+            description='hub: vision_hub 1 つで手と色を判断 / separate: 前の方式'),
         DeclareLaunchArgument(
-            'video_device', default_value='/dev/video0',
-            description='camera:=v4l2 のときのデバイス（ls /dev/video* で確認）'),
+            'camera_index', default_value='4', description='カメラ番号（/dev/videoN の N。スマホは 4）'),
         DeclareLaunchArgument(
-            'camera_index', default_value='0', description='camera:=direct のときのカメラ番号'),
+            'camera_url', default_value='', description='URL の映像を使う場合（camera_index より優先）'),
         DeclareLaunchArgument(
-            'camera_url', default_value='',
-            description='camera:=direct のときの映像 URL（指定すると camera_index より優先）'),
+            'image_topic', default_value='',
+            description='ROS の画像トピックを使う場合（RealSense など。指定するとカメラを開かない）'),
         DeclareLaunchArgument(
-            'start_hand_detector', default_value='true', choices=['true', 'false'],
-            description='MediaPipe を venv に入れている場合は false にして、手の認識を別ターミナルで起動する'),
+            'mirror', default_value='false', choices=['true', 'false'],
+            description='映像を左右反転する'),
         DeclareLaunchArgument(
-            'start_color_detector', default_value='true', choices=['true', 'false'],
-            description='色の認識を起動するか'),
+            'publish_target_point', default_value='false', choices=['true', 'false'],
+            description='渡辺さんの kakkoii 用に /target_point（手が無いと -1）も出す'),
+        DeclareLaunchArgument(
+            'start_block_detector', default_value='false', choices=['true', 'false'],
+            description='チームのブロック認識（/target_block_info）も起動する'),
+        DeclareLaunchArgument(
+            'start_carry', default_value='true', choices=['true', 'false'],
+            description='false にするとカメラと認識だけ起動する（アームを動かさずに確認できる）'),
         DeclareLaunchArgument(
             'params_file',
             default_value=PathJoinSubstitution(

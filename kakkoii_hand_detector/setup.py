@@ -18,6 +18,7 @@ setup(
     entry_points={
         'console_scripts': [
             'hand_detector = kakkoii_hand_detector.hand_detector_node:main',
+            'vision_hub = kakkoii_hand_detector.vision_hub_node:main',
         ],
     },
 )
