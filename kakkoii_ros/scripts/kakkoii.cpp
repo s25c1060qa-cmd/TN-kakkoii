@@ -288,21 +288,34 @@ int main(int argc, char ** argv)
       RCLCPP_INFO(node->get_logger(),"右上");
     }
     if(mx > 1){
-      mx = 1;
+      if(mx > 2){
+        mx = -1;
+      }else{
+        mx = 1;
+      }
     }
     if(mx < -1){
-      mx = -1;
+      if(mx < -2){
+        mx = 1;
+      }else{
+        mx = -1;
+      }
     }
     if(my > 1){
-      my = 1;
+      if(my > 2){
+        my = -1;
+      }else{
+        my = 1;
+      }
     }
     if(my < -1){
-      my = -1;
+      if(my < -2){
+       my = 1;
+      }else{
+        my = -1;
+      }
     }
-    if(mx > 2) mx = -1;
-    if(my > 2) my = -1;
-    if(mx < -2) mx = 1;
-    if(my < -2) my = 1;
+    
    // 4. ピック動作（掴みに行く）
     controller.move_place(dx,dy,1);
     controller.move_gripper_angle(PickAndPlace::GRIPPER_GRASP);
