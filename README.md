@@ -134,12 +134,12 @@ source ~/ros2_ws/install/setup.bash
 
 各ターミナルを開いたら、必要に応じて `source ~/ros2_ws/install/setup.bash` を読み込んでから実行してください。
 
-1. **ターミナル1：カメラを起動する（最初に1回だけ実行）**
+4.1. **ターミナル1：カメラを起動する（最初に1回だけ実行）**
    ```bash
    ros2 run v4l2_camera v4l2_camera_node --ros-args -r /image_raw:=/camera/camera/color/image_raw
    ```
 
-2. **ターミナル2：使いたい認識プログラムをどれか1つ起動する**
+4.2. **ターミナル2：使いたい認識プログラムをどれか1つ起動する**
    ※ 1台のカメラ映像を共有するため、基本はどれか1つを選んで起動します。
    * **ブロック認識**
      ```bash
@@ -155,7 +155,7 @@ source ~/ros2_ws/install/setup.bash
      ```
      > ※ 手の追跡専用の実行ファイル名がある場合は、そちらに書き換えてください。
 
-3. **ターミナル3：トピックを受信できているか確認する（任意・テスト用）**
+4.3. **ターミナル3：トピックを受信できているか確認する（任意・テスト用）**
    ```bash
    ros2 run kakkoii_vision test_dual_receiver
    ```
