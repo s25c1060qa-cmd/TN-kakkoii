@@ -1,9 +1,19 @@
 # インストール
 sudo apt install ros-jazzy-v4l2-camera
 
+#カメラ確認
+ls -l /dev/video*
+
+v4l2-ctl --list-devices
+
+
+
 # 起動
 
 ros2 run v4l2_camera v4l2_camera_node --ros-args -r /image_raw:=/camera/camera/color/image_raw
+
+# 例：2台目のカメラ（/dev/video2）を使う場合
+ros2 run v4l2_camera v4l2_camera_node --ros-args -p video_device:="/dev/video2" -r /image_raw:=/camera/camera/color/image_raw
 
 #pkg
 ros2 pkg create --build-type ament_cmake crane_x7_vision_control --dependencies rclcpp geometry_msgs
