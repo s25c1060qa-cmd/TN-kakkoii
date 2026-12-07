@@ -151,7 +151,7 @@ source ~/ros2_ws/install/setup.bash
      ```
    * **手の追跡（MediaPipe）**
      ```bash
-     ros2 run kakkoii_vision color_mediapipe_publisher_realsense
+     ros2 run kakkoii_vision test_mediapipe_publisher_realsense
      ```
      > ※ 手の追跡専用の実行ファイル名がある場合は、そちらに書き換えてください。
 
