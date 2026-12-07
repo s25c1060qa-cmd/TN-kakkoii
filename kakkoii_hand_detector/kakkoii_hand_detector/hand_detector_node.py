@@ -23,6 +23,7 @@ class HandDetector(Node):
 
         # パラメータ（launch や yaml から変更できる）
         self.declare_parameter('camera_index', 0)
+        self.declare_parameter('camera_url', '')
         self.declare_parameter('output_topic', '/target_point')
         self.declare_parameter('hand_state_topic', '/hand_state')
         self.declare_parameter('min_detection_confidence', 0.7)
@@ -42,6 +43,9 @@ class HandDetector(Node):
             min_detection_confidence=self.get_parameter('min_detection_confidence').value,
             min_tracking_confidence=self.get_parameter('min_tracking_confidence').value,
         )
+        camera_url = self.get_parameter('camera_url').value
+        if camera_url:
+            camera_index = camera_url
         self.cap = cv2.VideoCapture(camera_index)
         if not self.cap.isOpened():
             self.get_logger().error(f'カメラ {camera_index} を開けませんでした')
