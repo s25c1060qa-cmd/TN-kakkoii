@@ -299,7 +299,11 @@ int main(int argc, char ** argv)
     if(my < -1){
       my = -1;
     }
-    // 4. ピック動作（掴みに行く）
+    if(mx > 2) mx = -1;
+    if(my > 2) my = -1;
+    if(mx < -2) mx = 1;
+    if(my < -2) my = 1;
+   // 4. ピック動作（掴みに行く）
     controller.move_place(dx,dy,1);
     controller.move_gripper_angle(PickAndPlace::GRIPPER_GRASP);
     controller.move_place(dx,dy,0);

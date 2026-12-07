@@ -12,7 +12,7 @@ class ColorDetectorPublisher(Node):
         super().__init__('color_detector_publisher')
         # 既存のアーム制御ノードと同じトピック名に配信
         self.publisher_ = self.create_publisher(Point, '/target_point', 10)
-        self.cap = cv2.VideoCapture(0)
+        self.cap = cv2.VideoCapture(4)
 
     def detect_color(self, frame, mask, color_name, box_color):
         # 輪郭（かたまり）を抽出
