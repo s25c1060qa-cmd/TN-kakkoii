@@ -1,16 +1,75 @@
-# 画像処理プログラム一覧
-block_mediapipe_publisher_realsense.py: ブロックを検知するプログラム。ブロックの位置、向きを検知する。
-color_mediapipe_publisher_realsense.py: ブロックの色を検知するプログラム。ブロックの色が赤か青かという２色を検知する。
-test_mediapipe_publisher_realsense.py: 指を検知するプログラム。手全体が映った状態の人差し指を検知する。
+# kakkoii_vision
 
-## 動作環境
+カメラ映像から「色」「指（MediaPipe）」「ブロック」を検出し、ROS 2 トピックとして送信するパッケージです（受信・動作確認用のノードも含みます）。
 
-## セットアップ方法
+## 必要なライブラリ・フォント・カメラパッケージのインストール
 
-## 使い方
+ターミナルのどのフォルダにいても実行できます。
 
-## テスト結果
+* **USB カメラ配信パッケージ**（`ros-jazzy-v4l2-camera`）：USB Web カメラの映像を ROS 2 トピックとして配信するために使用します。
+* **日本語表示用フォント・画像処理ツール**（`python3-pil` / `fonts-noto-cjk`）：カメラ映像に日本語を表示するために使用します。
+* **MediaPipe / NumPy / OpenCV**（バージョン指定）：環境によるエラーや競合を防ぐため、動作が確認できているバージョンを指定して導入します。
 
-## ライセンス
-- このリポジトリは Apache License 2.0 のもとで公開されています。
-- © 2026 竹口昊汰　山崎大成
+```bash
+sudo apt update
+sudo apt install -y ros-jazzy-v4l2-camera python3-pil fonts-noto-cjk
+pip install "mediapipe<0.10.30" "numpy<2" "opencv-contrib-python<4.11" --break-system-packages
+```
+
+## ビルド方法
+
+ワークスペース（`~/ros2_ws`）に移動して `kakkoii_vision` をビルドし、環境を読み込みます。
+
+```bash
+cd ~/ros2_ws
+colcon build --packages-select kakkoii_vision
+source ~/ros2_ws/install/setup.bash
+```
+
+## 起動方法
+
+各ターミナルを開いたら、必要に応じて `source ~/ros2_ws/install/setup.bash` を読み込んでから実行してください。
+
+### 1. カメラの起動（最初に1回だけ実行）
+
+```bash
+ros2 run v4l2_camera v4l2_camera_node --ros-args -r /image_raw:=/camera/camera/color/image_raw
+```
+
+### 2. 送信（認識）ノードの起動
+
+1台のカメラ映像を共有するため、用途に合わせてどれか1つを起動してください。
+
+* **色識別**
+  ```bash
+  ros2 run kakkoii_vision color_mediapipe_publisher_realsense
+  ```
+* **指の追跡（MediaPipe）**
+  ```bash
+  ros2 run kakkoii_vision test_mediapipe_publisher_realsense
+  ```
+* **ブロック認識**
+  ```bash
+  ros2 run kakkoii_vision block_mediapipe_publisher_realsense
+  ```
+
+### 3. 受信側の起動・動作確認
+
+```bash
+ros2 run kakkoii_vision test_dual_receiver
+```
+
+## 環境競合・トラブル対策
+
+* **仮想環境（`venv`）が有効になっている場合**：ターミナル左端に `(env)` や `(venv)` が出ていたら `deactivate` で解除してから `ros2 run` を実行してください。
+* **ライブラリが競合している場合**：
+  ```bash
+  pip install --force-reinstall "mediapipe<0.10.30" "numpy<2" "opencv-contrib-python<4.11" --break-system-packages
+  ```
+* **`No executable found` やビルド不調が出る場合**：
+  ```bash
+  cd ~/ros2_ws
+  rm -rf build/kakkoii_vision install/kakkoii_vision
+  colcon build --packages-select kakkoii_vision
+  source ~/ros2_ws/install/setup.bash
+  ```

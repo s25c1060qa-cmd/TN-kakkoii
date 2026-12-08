@@ -115,6 +115,13 @@ pip install "mediapipe<0.10.30" "numpy<2" "opencv-contrib-python<4.11" --break-s
 
 ### 4. ビルドと画像処理プログラムの起動
 
+USB カメラ配信パッケージ（`ros-jazzy-v4l2-camera`）：USB Web カメラの映像を ROS 2 トピックとして配信するために使用します。
+
+```bash
+sudo apt update
+sudo apt install -y ros-jazzy-v4l2-camera
+```
+
 必要なライブラリのインストール後、ワークスペースのルート（`~/ros2_ws`）に移動して画像処理パッケージをビルドします。
 
 ```bash
@@ -124,10 +131,34 @@ source ~/ros2_ws/install/setup.bash
 ```
 
 #### 起動コマンド（用途に合わせて実行）
-* **ブロック認識**：`ros2 run kakkoii_vision block_detector`
-* **色識別**：`ros2 run kakkoii_vision color_detector`
-* **手の追跡（MediaPipe）**：`ros2 run kakkoii_vision mediapipe_tracker`
 
+各ターミナルを開いたら、必要に応じて `source ~/ros2_ws/install/setup.bash` を読み込んでから実行してください。
+
+4.1. **ターミナル1：カメラを起動する（最初に1回だけ実行）**
+   ```bash
+   ros2 run v4l2_camera v4l2_camera_node --ros-args -r /image_raw:=/camera/camera/color/image_raw
+   ```
+
+4.2. **ターミナル2：使いたい認識プログラムをどれか1つ起動する**
+   ※ 1台のカメラ映像を共有するため、基本はどれか1つを選んで起動します。
+   * **ブロック認識**
+     ```bash
+     ros2 run kakkoii_vision block_mediapipe_publisher_realsense
+     ```
+   * **色識別**
+     ```bash
+     ros2 run kakkoii_vision color_mediapipe_publisher_realsense
+     ```
+   * **手の追跡（MediaPipe）**
+     ```bash
+     ros2 run kakkoii_vision test_mediapipe_publisher_realsense
+     ```
+     > ※ 手の追跡専用の実行ファイル名がある場合は、そちらに書き換えてください。
+
+4.3. **ターミナル3：トピックを受信できているか確認する（任意・テスト用）**
+   ```bash
+   ros2 run kakkoii_vision test_dual_receiver
+   ```
 ## 使用方法
 
 ### Gazeboで実行する場合

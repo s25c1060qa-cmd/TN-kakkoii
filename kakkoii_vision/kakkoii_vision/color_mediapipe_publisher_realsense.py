@@ -15,7 +15,7 @@ class ColorDetectorPublisher(Node):
     def __init__(self):
         super().__init__('color_detector_publisher')
         # 既存のアーム制御ノードと同じトピック名に配信
-        self.publisher_ = self.create_publisher(Point, '/target_point', 10)
+        self.publisher_ = self.create_publisher(Point, '/target_color_point', 10)
         self.bridge = CvBridge()
 
         # RealSenseからのカラー画像と深度画像を購読（遅延防止のためSensorData QoSを使用）

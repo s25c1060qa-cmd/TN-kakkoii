@@ -1,7 +1,54 @@
 # インストール
 sudo apt install ros-jazzy-v4l2-camera
 
+#カメラ確認
+ls -l /dev/video*
+
+v4l2-ctl --list-devices
+
+
+
 # 起動
-ros2 run v4l2_camera v4l2_camera_node
 
 ros2 run v4l2_camera v4l2_camera_node --ros-args -r /image_raw:=/camera/camera/color/image_raw
+
+# 例：2台目のカメラ（/dev/video2）を使う場合
+ros2 run v4l2_camera v4l2_camera_node --ros-args -p video_device:="/dev/video2" -r /image_raw:=/camera/camera/color/image_raw
+
+#pkg
+ros2 pkg create --build-type ament_cmake crane_x7_vision_control --dependencies rclcpp geometry_msgs
+
+#vision_timer_test.cppの実行
+# 1. ワークスペースのトップへ移動
+cd ~/ros2_ws
+
+# 2. 新しく作ったパッケージを指定してビルド
+colcon build --packages-select kakkoii_vision
+
+# 3. ターミナルに新しいパッケージを認識させる
+source install/setup.bash
+
+# 4. テスト実行！
+ros2 run kakkoi_vision vision_timer_test
+
+#クリーンビルド
+# 1. ワークスペースのトップに移動
+cd ~/ros2_ws
+
+# 2. kakkoii_vision の古いビルド生成物を削除
+rm -rf build/kakkoii_vision install/kakkoii_vision
+
+# 3. クリーンな状態でビルド
+colcon build --packages-select kakkoii_vision
+
+# 4. パスを再読み込み
+source install/setup.bash
+
+# 5. 実行！
+ros2 run kakkoii_vision vision_timer_test
+
+# fairu kidou saisinn
+(zyusinngawa)ros2 run kakkoii_vision test_dual_receiver
+(iro sousinn)ros2 run kakkoii_vision color_mediapipe_publisher_realsense
+(yubi sousinn)ros2 run kakkoii_vision test_mediapipe_publisher_realsense
+(brock sousinn)ros2 run kakkoii_vision block_mediapipe_publisher_realsense
