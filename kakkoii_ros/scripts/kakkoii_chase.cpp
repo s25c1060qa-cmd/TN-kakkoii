@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2020 RT Corporation
-// SPDX-FileCopyrightText: 2026 Keishi Yonezawa
+// SPDX-FileCopyrightText: 2026 Keishi Yonezawa, Ren Watanabe
 // SPDX-License-Identifier: Apache-2.0
 
 #include <cmath>

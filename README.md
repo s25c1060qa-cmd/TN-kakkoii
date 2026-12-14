@@ -297,9 +297,10 @@ TN-kakkoii/
 
 | ファイル | 作者 |
 |---|---|
-| `kakkoii_ros/scripts/kakkoii.cpp`、`kakkoii_ros/launch/`、`kakkoii_ros/CMakeLists.txt` | 渡辺蓮 (Ren Watanabe) |
-| `kakkoii_ros/scripts/kakkoii_chase.cpp` | 米澤慧師 (Keishi Yonezawa) |
-| `kakkoii_arm/src/pick_and_place_node.cpp` | 渡辺蓮 (Ren Watanabe) |
+| `kakkoii_ros/scripts/kakkoii.cpp`、`kakkoii_ros/launch/kakkoii.launch.py`、`kakkoii_ros/CMakeLists.txt`、`kakkoii_ros/package.xml` | 渡辺蓮 (Ren Watanabe) |
+| `kakkoii_ros/scripts/kakkoii_chase.cpp` | 米澤慧師 (Keishi Yonezawa)、渡辺蓮 (Ren Watanabe) |
+| `kakkoii_ros/launch/kakkoii_chase.launch.py` | 米澤慧師 (Keishi Yonezawa) |
+| `kakkoii_arm/src/pick_and_place_node.cpp` | 渡辺蓮 (Ren Watanabe)、米澤慧師 (Keishi Yonezawa) |
 | `kakkoii_arm`（上記以外）、`kakkoii_bringup`、`kakkoii_decision`、`kakkoii_escape`、`kakkoii_hand_detector` | 米澤慧師 (Keishi Yonezawa) |
 | `kakkoii_vision` | 各ファイル先頭の表記を参照 |
 

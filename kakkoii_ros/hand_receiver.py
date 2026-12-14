@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Keishi Yonezawa
+# SPDX-License-Identifier: Apache-2.0
+
 # WSL 側で動かす：Windows から届いた手の座標を /target_point に流す
 # 使い方: python3 hand_receiver.py
 import socket
