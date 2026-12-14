@@ -14,7 +14,7 @@ from cv_bridge import CvBridge
 class ColorDetectorPublisher(Node):
     def __init__(self):
         super().__init__('color_detector_publisher')
-        # 既存のアーム制御ノードと同じトピック名に配信
+        # カラー専用のトピック名に配信
         self.publisher_ = self.create_publisher(Point, '/target_color_point', 10)
         self.bridge = CvBridge()
 
@@ -29,7 +29,7 @@ class ColorDetectorPublisher(Node):
         self.latest_depth_img = None
         self.received_first_color = False
 
-        self.get_logger().info('Color Detector (RealSense) 起動: 画像受信を待機中...')
+        self.get_logger().info('Color Detector (Red & Yellow) 起動: 画像受信を待機中...')
 
     def depth_callback(self, msg):
         try:
@@ -101,37 +101,37 @@ class ColorDetectorPublisher(Node):
             cv2.inRange(hsv, lower_red2, upper_red2)
         )
 
-        # --- 2. 青色の範囲指定 ---
-        lower_blue = np.array([100, 120, 70])
-        upper_blue = np.array([130, 255, 255])
-        mask_blue = cv2.inRange(hsv, lower_blue, upper_blue)
+        # --- 2. 黄色の範囲指定（Hue: 20〜35） ---
+        lower_yellow = np.array([20, 100, 100])
+        upper_yellow = np.array([35, 255, 255])
+        mask_yellow = cv2.inRange(hsv, lower_yellow, upper_yellow)
 
-        # それぞれの色を検出
+        # それぞれの色を検出（OpenCVはBGR順なので黄色は (0, 255, 255)）
         red_result = self.detect_color(frame, mask_red, 'RED', (0, 0, 255))
-        blue_result = self.detect_color(frame, mask_blue, 'BLUE', (255, 0, 0))
+        yellow_result = self.detect_color(frame, mask_yellow, 'YELLOW', (0, 255, 255))
 
         # 検出した座標をROS 2トピックに送信（両方映っている場合は大きい方を優先）
         target = None
-        color_id = 0.0  # 1.0 = 赤, 2.0 = 青
+        color_id = 0.0  # 1.0 = 赤, 2.0 = 黄色
 
-        if red_result and blue_result:
-            if red_result[2] >= blue_result[2]:
+        if red_result and yellow_result:
+            if red_result[2] >= yellow_result[2]:
                 target, color_id = red_result, 1.0
             else:
-                target, color_id = blue_result, 2.0
+                target, color_id = yellow_result, 2.0
         elif red_result:
             target, color_id = red_result, 1.0
-        elif blue_result:
-            target, color_id = blue_result, 2.0
+        elif yellow_result:
+            target, color_id = yellow_result, 2.0
 
         if target is not None:
             msg_out = Point()
             msg_out.x = float(target[0])
             msg_out.y = float(target[1])
-            msg_out.z = color_id  # 元の仕様通り、色の識別番号をzに入れて送信
+            msg_out.z = color_id  # 1.0 = 赤, 2.0 = 黄色
             self.publisher_.publish(msg_out)
 
-        cv2.imshow('Red & Blue Detector', frame)
+        cv2.imshow('Red & Yellow Detector', frame)
         if cv2.waitKey(1) & 0xFF == ord('q'):
             rclpy.shutdown()
 
