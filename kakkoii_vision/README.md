@@ -39,7 +39,6 @@ source ~/ros2_ws/install/setup.bash
 ls -l /dev/video*
 
 #### 通常の起動（既定のカメラを使用）
-```bash
 ros2 run v4l2_camera v4l2_camera_node --ros-args -r /image_raw:=/camera/camera/color/image_raw
 ```
 
