@@ -32,8 +32,21 @@ source ~/ros2_ws/install/setup.bash
 
 ### 1. カメラの起動（最初に1回だけ実行）
 
+接続されているカメラを確認してから起動します。
+
+#### カメラの確認方法
+```bash
+ls -l /dev/video*
+
+#### 通常の起動（既定のカメラを使用）
 ```bash
 ros2 run v4l2_camera v4l2_camera_node --ros-args -r /image_raw:=/camera/camera/color/image_raw
+```
+
+#### カメラを指定して起動する場合
+2台目のカメラや別のデバイス（例：`/dev/video2`）を使う場合は、`-p video_device:=...` を付けて指定します。
+```bash
+ros2 run v4l2_camera v4l2_camera_node --ros-args -p video_device:="/dev/video2" -r /image_raw:=/camera/camera/color/image_raw
 ```
 
 ### 2. 送信（認識）ノードの起動
