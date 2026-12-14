@@ -86,3 +86,10 @@ ros2 run kakkoii_vision test_dual_receiver
   colcon build --packages-select kakkoii_vision
   source ~/ros2_ws/install/setup.bash
   ```
+## ライセンス
+
+© 2026 竹口昊汰, 山崎大成
+
+このリポジトリは [Apache License 2.0](./LICENSE) のもとで公開されています。
+
+本リポジトリは RT Corporation の [crane_x7_ros](https://github.com/rt-net/crane_x7_ros) / crane_x7_examples を改変したコードを含みます（Copyright 2020 RT Corporation, Apache License 2.0）。
