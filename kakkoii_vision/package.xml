@@ -3,7 +3,7 @@
   <name>kakkoii_vision</name>
   <version>0.0.1</version>
   <description>Vision and arm control nodes</description>
-  <maintainer email="s25c1060qa@chibatech.ac.jp">takeguchi-kota</maintainer>
+  <maintainer email="s25c1060qa@chibatech.ac.jp">Kota Takeguchi</maintainer>
   <license>Apache-2.0</license>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>std_msgs</exec_depend>
