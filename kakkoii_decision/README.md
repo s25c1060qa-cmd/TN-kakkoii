@@ -65,4 +65,6 @@ cd ~/ros2_ws/src/TN-kakkoii/kakkoii_decision && python3 -m pytest test
 
 ## ライセンス
 
-Apache License 2.0（[LICENSE](./LICENSE)）
+© 2026 米澤慧師
+
+このパッケージは [Apache License 2.0](./LICENSE) のもとで公開されています。

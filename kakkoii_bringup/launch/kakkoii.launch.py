@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Keishi Yonezawa
+# SPDX-License-Identifier: Apache-2.0
+
 """アーム制御（kakkoii_arm）と置き位置の判断（kakkoii_decision）をまとめて起動する.
 
 手の認識（kakkoii_hand_detector）は MediaPipe を venv に入れているため、

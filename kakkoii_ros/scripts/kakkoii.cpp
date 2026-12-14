@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2020 RT Corporation
+// SPDX-FileCopyrightText: 2026 Ren Watanabe
+// SPDX-License-Identifier: Apache-2.0
+
 #include <atomic>
 #include <chrono>
 #include <cmath>

@@ -38,4 +38,6 @@ ros2 launch kakkoii_bringup kakkoii.launch.py params_file:=/path/to/my.yaml
 
 ## ライセンス
 
-Apache License 2.0（[LICENSE](./LICENSE)）
+© 2026 米澤慧師
+
+このパッケージは [Apache License 2.0](./LICENSE) のもとで公開されています。

@@ -4,7 +4,7 @@
   <name>kakkoii_bringup</name>
   <version>0.1.0</version>
   <description>TN-kakkoii のノードをまとめて起動する launch と設定ファイル</description>
-  <maintainer email="kakkoii@todo.todo">TN-kakkoii</maintainer>
+  <maintainer email="kakkoii@todo.todo">Keishi Yonezawa</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

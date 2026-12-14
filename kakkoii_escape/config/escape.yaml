@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Keishi Yonezawa
+# SPDX-License-Identifier: Apache-2.0
+
 # kakkoii_escape の設定（単位は m, 秒）
 # 小数のパラメータは必ず「0.0」「1.0」のように小数点を付けて書く（付けないと型エラーになる）
 escape:
