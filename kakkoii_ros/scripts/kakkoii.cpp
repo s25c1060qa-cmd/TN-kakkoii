@@ -226,6 +226,7 @@ private:
 // 検知した座標によって番号を返す関数（真ん中上から時計回りに1,2,3,4,5,6,7,8）
 int fing_place(double x, double y)
 {
+//ブロックの中心座標
   double nx = x - 0.60;
   double ny = -(y - 0.36);
   double rad = std::atan2(ny, nx);
