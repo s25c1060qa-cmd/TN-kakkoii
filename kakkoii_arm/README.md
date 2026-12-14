@@ -55,4 +55,4 @@ ros2 topic pub --once /place_target geometry_msgs/msg/Point "{x: 0.15, y: 0.13, 
 
 このパッケージは [Apache License 2.0](./LICENSE) のもとで公開されています。
 
-本パッケージは RT Corporation の [crane_x7_ros](https://github.com/rt-net/crane_x7_ros) / crane_x7_examples を改変したコードを含みます（Copyright 2020 RT Corporation, Apache License 2.0）。
+本パッケージは、RT Corporation が公開する [crane_x7_ros](https://github.com/rt-net/crane_x7_ros/tree/ros2) の [pick_and_place.cpp](https://github.com/rt-net/crane_x7_ros/blob/ros2/crane_x7_examples/src/pick_and_place.cpp)（`src/`）と [example.launch.py](https://github.com/rt-net/crane_x7_ros/blob/ros2/crane_x7_examples/launch/example.launch.py)（`launch/`） を改変したコードを含みます（Copyright 2020 RT Corporation, Apache License 2.0）。
