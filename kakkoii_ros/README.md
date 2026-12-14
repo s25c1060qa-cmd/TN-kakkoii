@@ -55,7 +55,13 @@ ros2 topic pub --once /target_point geometry_msgs/msg/Point "{x: 0.1, y: 0.5, z:
 
 `rclcpp`, `moveit_ros_planning_interface`, `geometry_msgs`, `angles`, `tf2_geometry_msgs`, `crane_x7_description`
 
-## ライセンス
+## ライセンス・作者
 
-Apache License 2.0（リポジトリ直下の [LICENSE](../LICENSE) を参照）。
-RT Corporation の crane_x7_examples（`pick_and_place.cpp`）を改変したコードを含みます。
+[Apache License 2.0](./LICENSE)
+
+| ファイル | 作者 |
+|---|---|
+| `scripts/kakkoii.cpp`、`launch/`、`CMakeLists.txt`、`package.xml` | 渡辺蓮 (Ren Watanabe) |
+| `scripts/kakkoii_chase.cpp` | 米澤慧師 (Keishi Yonezawa) |
+
+`kakkoii.cpp`・`kakkoii_chase.cpp`・`launch/` は RT Corporation の crane_x7_examples（`pick_and_place.cpp` とその launch）を元に改変しています（Copyright 2020 RT Corporation, Apache License 2.0）。

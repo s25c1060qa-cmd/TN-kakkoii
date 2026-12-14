@@ -1,4 +1,6 @@
-// Copyright 2026 TN-kakkoii
+// SPDX-FileCopyrightText: 2026 Keishi Yonezawa
+// SPDX-License-Identifier: Apache-2.0
+
 // 逃げ先の決め方の単体テスト（colcon test --packages-select kakkoii_escape）
 
 #include <gtest/gtest.h>

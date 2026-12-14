@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Keishi Yonezawa
+# SPDX-License-Identifier: Apache-2.0
+
 """手の位置（画像上の正規化座標）から、ブロックを置く位置を決める計算.
 
 ROS に依存しない普通の Python なので、pytest で単体テストできる。

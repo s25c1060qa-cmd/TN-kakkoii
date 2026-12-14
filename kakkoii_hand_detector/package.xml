@@ -4,7 +4,7 @@
   <name>kakkoii_hand_detector</name>
   <version>0.1.0</version>
   <description>MediaPipe Hands でカメラ映像から人差し指の先端を検出し、画像上の座標を配信するノード</description>
-  <maintainer email="kakkoii@todo.todo">TN-kakkoii</maintainer>
+  <maintainer email="kakkoii@todo.todo">Keishi Yonezawa</maintainer>
   <license>Apache-2.0</license>
 
   <exec_depend>rclpy</exec_depend>

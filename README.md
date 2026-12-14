@@ -231,8 +231,9 @@ TN-kakkoii/
 │   ├── scripts/kakkoii.cpp          # 色＋手の位置で分岐してピック＆プレース
 │   ├── scripts/kakkoii_chase.cpp    # 手を追いかける版（旧・青ブロック用）
 │   ├── launch/kakkoii.launch.py / kakkoii_chase.launch.py
-│   ├── publisher.py / publisher_pc.py / media_publisher.py  # PC直結カメラ用の手の認識（テスト用、ビルド対象外）
-│   └── CMakeLists.txt / package.xml
+│   ├── CMakeLists.txt / package.xml
+│   ├── README.md
+│   └── LICENSE
 ├── kakkoii_vision/                  # 画像処理（Python）
 │   ├── kakkoii_vision/
 │   │   ├── color_mediapipe_publisher_realsense.py   # 色識別 → /target_color_point
@@ -288,9 +289,19 @@ TN-kakkoii/
 - S・N班 色付きブロック仕分けロボット（色識別の参考）
 - [cigarette_dispenser_robot](https://github.com/2025-RobotDesign3-YFK/cigarette_dispenser_robot)（MediaPipe と CRANE-X7 の連携の参考）
 
-## ライセンス
+## ライセンス・作者
 
 © 2026 竹口昊汰, 山崎大成, 米澤慧師, 渡辺蓮
+
+各ファイルの作者は、ファイル先頭の `SPDX-FileCopyrightText` に書いてあります。おもなファイルの担当は次のとおりです。
+
+| ファイル | 作者 |
+|---|---|
+| `kakkoii_ros/scripts/kakkoii.cpp`、`kakkoii_ros/launch/`、`kakkoii_ros/CMakeLists.txt` | 渡辺蓮 (Ren Watanabe) |
+| `kakkoii_ros/scripts/kakkoii_chase.cpp` | 米澤慧師 (Keishi Yonezawa) |
+| `kakkoii_arm/src/pick_and_place_node.cpp` | 渡辺蓮 (Ren Watanabe) |
+| `kakkoii_arm`（上記以外）、`kakkoii_bringup`、`kakkoii_decision`、`kakkoii_escape`、`kakkoii_hand_detector` | 米澤慧師 (Keishi Yonezawa) |
+| `kakkoii_vision` | 各ファイル先頭の表記を参照 |
 
 このリポジトリは [Apache License 2.0](./LICENSE) のもとで公開されています。
 

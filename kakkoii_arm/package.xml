@@ -4,7 +4,7 @@
   <name>kakkoii_arm</name>
   <version>0.1.0</version>
   <description>CRANE-X7 で決まった位置のブロックをつかみ、受け取った位置に置くピック＆プレースノード</description>
-  <maintainer email="kakkoii@todo.todo">TN-kakkoii</maintainer>
+  <maintainer email="kakkoii@todo.todo">Keishi Yonezawa</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
