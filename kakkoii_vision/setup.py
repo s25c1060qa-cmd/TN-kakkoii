@@ -12,7 +12,7 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='takeguchi-kota',
+    maintainer='Kota Takeguchi',
     maintainer_email='s25c1060qa@chibatech.ac.jp',
     description='Vision and arm control nodes',
     license='Apache-2.0',
