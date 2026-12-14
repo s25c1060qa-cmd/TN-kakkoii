@@ -30,13 +30,13 @@ ros2 launch kakkoii_ros kakkoii.launch.py use_sim_time:=true
 カメラなしで試す場合：
 
 ```bash
-ros2 topic pub --once /target_color_point geometry_msgs/msg/Point "{x: 0.5, y: 0.5, z: 1.0}"
 ros2 topic pub --once /target_point geometry_msgs/msg/Point "{x: 0.1, y: 0.5, z: 0.0}"
+ros2 topic pub --once /target_color_point geometry_msgs/msg/Point "{x: 0.5, y: 0.5, z: 1.0}"
 ```
 
 ## しくみ
 
-1. 色 → 手の位置の順に新しいデータを待つ
+1. 手の位置 → 色の順に新しいデータを待つ
 2. 手の座標を画面中心からの角度に直し、8 方向（45° ずつ）に分類する（`fing_place()`）
 3. 3×3 マスの中で次の置き場所を決める
    - 赤：手と反対方向へ 2 マス分ずらし、範囲外なら端に収める（反対側の端を越えたときは逆の端へ回り込む）
@@ -61,4 +61,4 @@ ros2 topic pub --once /target_point geometry_msgs/msg/Point "{x: 0.1, y: 0.5, z:
 
 このパッケージは [Apache License 2.0](./LICENSE) のもとで公開されています。
 
-本パッケージは RT Corporation の [crane_x7_ros](https://github.com/rt-net/crane_x7_ros) / crane_x7_examples を改変したコードを含みます（Copyright 2020 RT Corporation, Apache License 2.0）。
+本パッケージは、RT Corporation が公開する [crane_x7_ros](https://github.com/rt-net/crane_x7_ros/tree/ros2) の [pick_and_place.cpp](https://github.com/rt-net/crane_x7_ros/blob/ros2/crane_x7_examples/src/pick_and_place.cpp)（`scripts/`）と [example.launch.py](https://github.com/rt-net/crane_x7_ros/blob/ros2/crane_x7_examples/launch/example.launch.py)（`launch/`） を改変したコードを含みます（Copyright 2020 RT Corporation, Apache License 2.0）。

@@ -146,7 +146,7 @@ colcon build --symlink-install --packages-up-to kakkoii_bringup kakkoii_hand_det
 ros2 launch kakkoii_ros kakkoii.launch.py use_sim_time:=true
 ```
 
-アームがホーム姿勢 → ピック位置の上空へ移動し、`Waiting for color data (/target_color_point)...` と出たら準備完了です。
+アームがホーム姿勢 → ピック位置の上空へ移動し、`Waiting for new target point data (/target_point)...` と出たら準備完了です。
 
 ### 3. カメラの起動
 
@@ -181,10 +181,10 @@ ros2 run kakkoii_vision test_dual_receiver
 手順 3・4 の代わりに、色と手の位置を手動で送れます。
 
 ```bash
-# 赤ブロック（逃げる）として認識させる
-ros2 topic pub --once /target_color_point geometry_msgs/msg/Point "{x: 0.5, y: 0.5, z: 1.0}"
 # 手が画面の左にある
 ros2 topic pub --once /target_point geometry_msgs/msg/Point "{x: 0.1, y: 0.5, z: 0.0}"
+# 赤ブロック（逃げる）として認識させる
+ros2 topic pub --once /target_color_point geometry_msgs/msg/Point "{x: 0.5, y: 0.5, z: 1.0}"
 ```
 
 青ブロック（近づける）を試すときは `z: 2.0` にします。
@@ -193,8 +193,8 @@ ros2 topic pub --once /target_point geometry_msgs/msg/Point "{x: 0.1, y: 0.5, z:
 
 ### 1 回の動作の流れ
 
-1. `/target_color_point` で**ブロックの色**を受け取る（赤＝逃げる、青＝近づける）
-2. `/target_point` で**手の位置**を受け取る
+1. `/target_point` で**手の位置**を受け取る
+2. `/target_color_point` で**ブロックの色**を受け取る（赤＝逃げる、青＝近づける）
 3. 画面中心から見た手の方向を **8 方向**（上・右上・右・右下・下・左下・左・左上）に分類
 4. 色と方向から次の置き場所を決める
 5. 今ブロックがある場所でつかみ（高さ 0.10 m）、上空（0.30 m）を通って次の場所に置く
@@ -306,4 +306,9 @@ TN-kakkoii/
 
 このリポジトリは [Apache License 2.0](./LICENSE) のもとで公開されています。
 
-本リポジトリは RT Corporation の [crane_x7_ros](https://github.com/rt-net/crane_x7_ros) / crane_x7_examples を改変したコードを含みます（Copyright 2020 RT Corporation, Apache License 2.0）。
+本リポジトリは、RT Corporation が公開する [crane_x7_ros](https://github.com/rt-net/crane_x7_ros/tree/ros2) の以下のファイルを改変したコードを含みます（Copyright 2020 RT Corporation, Apache License 2.0）。
+
+- [pick_and_place.cpp](https://github.com/rt-net/crane_x7_ros/blob/ros2/crane_x7_examples/src/pick_and_place.cpp) → `kakkoii_ros/scripts/`、`kakkoii_arm/src/`、`kakkoii_escape/src/`、`kakkoii_escape/include/kakkoii_escape/arm_common.hpp`
+- [example.launch.py](https://github.com/rt-net/crane_x7_ros/blob/ros2/crane_x7_examples/launch/example.launch.py) → `kakkoii_ros/launch/`、`kakkoii_arm/launch/`、`kakkoii_escape/launch/`
+
+実行時に使用する RT Corporation の [crane_x7_description](https://github.com/rt-net/crane_x7_description) は NON-COMMERCIAL LICENSE で公開されています。本リポジトリには含まれていません。
