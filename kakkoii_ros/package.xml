@@ -3,9 +3,9 @@
 <package format="3">
   <name>kakkoii_ros</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="renwa@todo.todo">renwa</maintainer>
-  <license>TODO: License declaration</license>
+  <description>ブロックの色と手の位置を受け取り、CRANE-X7 でブロックを逃がす（赤）／近づける（青）位置へピック＆プレースする統合版ノード</description>
+  <maintainer email="renwa@todo.todo">Ren Watanabe</maintainer>
+  <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

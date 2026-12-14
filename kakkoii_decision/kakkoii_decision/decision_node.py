@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Keishi Yonezawa
+# SPDX-License-Identifier: Apache-2.0
+
 """手の位置を受け取り、ブロックを置く位置を配信するノード.
 
 入力: /target_point (geometry_msgs/Point) 画像上の正規化座標 0.0〜1.0

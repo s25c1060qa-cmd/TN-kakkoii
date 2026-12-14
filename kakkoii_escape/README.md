@@ -112,3 +112,11 @@ colcon test --packages-select kakkoii_escape --event-handlers console_direct+
 
 - 実機では最初は `velocity_max` を低め（0.3〜0.5）にし、手を素早く入れすぎないでください
 - 手は画像上の 2 次元位置で判断しているので、カメラの真上からの映像のほうが距離の判断が正確になります
+
+## ライセンス
+
+© 2026 米澤慧師
+
+このパッケージは [Apache License 2.0](./LICENSE) のもとで公開されています。
+
+本パッケージは RT Corporation の [crane_x7_ros](https://github.com/rt-net/crane_x7_ros) / crane_x7_examples を改変したコードを含みます（Copyright 2020 RT Corporation, Apache License 2.0）。

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Keishi Yonezawa
+# SPDX-License-Identifier: Apache-2.0
+
 from setuptools import find_packages, setup
 
 package_name = 'kakkoii_decision'
@@ -12,7 +15,7 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='TN-kakkoii',
+    maintainer='Keishi Yonezawa',
     description='手の位置からブロックを置く位置を決めるノード',
     license='Apache-2.0',
     tests_require=['pytest'],

@@ -51,6 +51,8 @@ ros2 topic pub --once /place_target geometry_msgs/msg/Point "{x: 0.15, y: 0.13, 
 
 ## ライセンス
 
-Apache License 2.0（[LICENSE](./LICENSE)）
+© 2026 渡辺蓮, 米澤慧師
 
-`src/pick_and_place_node.cpp` は RT Corporation の crane_x7_examples（`pick_and_place.cpp`、Copyright 2020 RT Corporation, Apache License 2.0）を改変したものです。
+このパッケージは [Apache License 2.0](./LICENSE) のもとで公開されています。
+
+本パッケージは RT Corporation の [crane_x7_ros](https://github.com/rt-net/crane_x7_ros) / crane_x7_examples を改変したコードを含みます（Copyright 2020 RT Corporation, Apache License 2.0）。

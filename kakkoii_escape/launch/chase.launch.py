@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2020 RT Corporation
+# SPDX-FileCopyrightText: 2026 Keishi Yonezawa
+# SPDX-License-Identifier: Apache-2.0
+
 """手を追いかけるノード（kakkoii_escape の chase）を起動する.
 
 手の認識（kakkoii_hand_detector）は別のターミナルで起動する（README 参照）。

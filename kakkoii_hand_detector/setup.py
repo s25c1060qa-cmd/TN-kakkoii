@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Keishi Yonezawa
+# SPDX-License-Identifier: Apache-2.0
+
 from setuptools import find_packages, setup
 
 package_name = 'kakkoii_hand_detector'
@@ -12,7 +15,7 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='TN-kakkoii',
+    maintainer='Keishi Yonezawa',
     description='MediaPipe Hands による手の検出ノード',
     license='Apache-2.0',
     entry_points={

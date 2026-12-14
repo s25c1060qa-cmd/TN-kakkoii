@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Keishi Yonezawa
+# SPDX-License-Identifier: Apache-2.0
+
 # kakkoii_arm の既定パラメータ（単位は m）
 pick_and_place:
   ros__parameters:

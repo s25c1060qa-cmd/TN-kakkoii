@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Keishi Yonezawa
+# SPDX-License-Identifier: Apache-2.0
+
 """カメラ映像から人差し指の先端を検出し、画像上の座標を配信するノード.
 
 あわせて、手のひらの中心と手の大きさを /hand_state に配信する（kakkoii_escape 用）。
