@@ -55,14 +55,11 @@ flowchart LR
 |---|---|---|---|
 | `kakkoii_ros` | C++ | **統合版のメインプログラム**。色と手の位置を受け取り、置き場所を決めてピック＆プレースする | [README](./kakkoii_ros/README.md) |
 | `kakkoii_vision` | Python | カメラ映像から色・手・ブロックを検出して送信する（受信確認用ノードも含む） | [README](./kakkoii_vision/README.md) |
-| `kakkoii_hand_detector` | Python | 手の認識（モジュール版） | [README](./kakkoii_hand_detector/README.md) |
-| `kakkoii_decision` | Python | 手の位置から置く位置を決める（モジュール版） | [README](./kakkoii_decision/README.md) |
-| `kakkoii_arm` | C++ | `/place_target` を受けてピック＆プレース（モジュール版） | [README](./kakkoii_arm/README.md) |
+| `kakkoii_hand_detector` | Python | カメラ映像から人差し指の先端を検出する | [README](./kakkoii_hand_detector/README.md) |
+| `kakkoii_decision` | Python | 手の位置から置く位置を決める | [README](./kakkoii_decision/README.md) |
+| `kakkoii_arm` | C++ | `/place_target` を受けてピック＆プレース | [README](./kakkoii_arm/README.md) |
 | `kakkoii_escape` | C++ | 手からアームが逃げ回る `escape` ／手を追いかける `chase` | [README](./kakkoii_escape/README.md) |
-| `kakkoii_bringup` | － | モジュール版（arm＋decision）をまとめて起動する launch と設定 | [README](./kakkoii_bringup/README.md) |
-
-> **モジュール版**：中間発表後に「役割ごとに再利用しやすく」という方針で分けたパッケージです。
-> `hand_detector → decision → arm` をトピック（`/target_point` → `/place_target`）でつなぐ構成で、色による分岐はまだ入っていません。
+| `kakkoii_bringup` | － | `kakkoii_arm` と `kakkoii_decision` をまとめて起動する launch と設定 | [README](./kakkoii_bringup/README.md) |
 
 ## 動作環境
 
@@ -120,7 +117,7 @@ colcon build --symlink-install --packages-select kakkoii_ros kakkoii_vision
 source ~/ros2_ws/install/setup.bash
 ```
 
-モジュール版も使う場合は、次のようにビルドします。
+`kakkoii_arm` / `kakkoii_decision` / `kakkoii_escape` なども使う場合は、次のようにビルドします。
 
 ```bash
 colcon build --symlink-install --packages-up-to kakkoii_bringup kakkoii_hand_detector kakkoii_escape
@@ -226,7 +223,7 @@ ros2 topic pub --once /target_point geometry_msgs/msg/Point "{x: 0.1, y: 0.5, z:
 TN-kakkoii/
 ├── README.md
 ├── LICENSE
-├── how_to_start.md                  # 班員用の起動手順メモ（モジュール版）
+├── how_to_start.md                  # 班員用の起動手順メモ
 ├── kakkoii_ros/                     # 統合版メインプログラム（C++）
 │   ├── scripts/kakkoii.cpp          # 色＋手の位置で分岐してピック＆プレース
 │   ├── scripts/kakkoii_chase.cpp    # 手を追いかける版（旧・青ブロック用）
@@ -243,11 +240,11 @@ TN-kakkoii/
 │   │   └── ...（旧版・テスト用ノード）
 │   ├── samples/
 │   └── setup.py / package.xml / README.md
-├── kakkoii_hand_detector/           # モジュール版：手の認識
-├── kakkoii_decision/                # モジュール版：置く位置の判断
-├── kakkoii_arm/                     # モジュール版：ピック＆プレース
+├── kakkoii_hand_detector/           # 手の認識
+├── kakkoii_decision/                # 置く位置の判断
+├── kakkoii_arm/                     # ピック＆プレース
 ├── kakkoii_escape/                  # 手から逃げる escape ／手を追いかける chase
-└── kakkoii_bringup/                 # モジュール版をまとめて起動
+└── kakkoii_bringup/                 # arm と decision をまとめて起動
 ```
 
 ## 開発状況
@@ -272,7 +269,7 @@ TN-kakkoii/
 
 - 実機での動作確認と、置き場所・高さの調整
 - ブロック認識（`/target_block_info`）の結果をつかむ位置・向きに反映する
-- 統合版とモジュール版の整理（どちらを最終版にするか）
+- `kakkoii_ros`（統合版）と `kakkoii_arm` / `kakkoii_decision` などの整理（どちらを最終版にするか）
 
 ## 開発メンバー
 
