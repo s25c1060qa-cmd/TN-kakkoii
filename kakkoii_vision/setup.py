@@ -25,7 +25,7 @@ setup(
             'block_arm_controller = kakkoii_vision.mediapipe_brock_arm_controller:main',
             'block_mediapipe_publisher_realsense = kakkoii_vision.block_mediapipe_publisher_realsense:main',
             'color_mediapipe_publisher_realsense = kakkoii_vision.color_mediapipe_publisher_realsense:main',
-            'test_mediapipe_publisher_realsense = kakkoii_vision.test_mediapipe_publisher_realsense:main',
+            'finger_mediapipe_publisher_realsense = kakkoii_vision.finger_mediapipe_publisher_realsense:main',
             'test_dual_receiver = kakkoii_vision.test_dual_receiver:main'
         ],
     },
