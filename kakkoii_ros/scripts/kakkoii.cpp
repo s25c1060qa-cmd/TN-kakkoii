@@ -87,7 +87,21 @@ public:
   // グリッパを角度[rad]を指定して開閉する
   void move_gripper_angle(const double angle)
   {
-    auto joint_values = move_group_gripper_->getCurrentJointValues();
+    std::vector<double> joint_values;
+    for (int i = 0; i < 10; ++i) {
+      joint_values = move_group_gripper_->getCurrentJointValues();
+      if (!joint_values.empty()) {
+        break;
+      }
+      RCLCPP_WARN(node_->get_logger(), "Waiting for gripper joint states...");
+      std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    }
+
+    if (joint_values.empty()) {
+      RCLCPP_ERROR(node_->get_logger(), "Failed to get gripper joint values! Skipping.");
+      return;
+    }
+
     joint_values[0] = angle;
     move_group_gripper_->setJointValueTarget(joint_values);
     move_group_gripper_->move();
@@ -134,7 +148,7 @@ public:
   int get_received_color() const { return received_color_; }
   void reset_color() { color_received_ = false; }
 
-  // 座標の番号を指定して持ち上げる関数（真ん中が0で上から時計回りに1〜8, 上空0、掴む1）
+  // 座標の番号を指定して持ち上げる関数（上空0、掴む1）
   void move_place(int xi, int yi, int h)
   {
     double x = 0.25;
@@ -212,8 +226,8 @@ private:
 // 検知した座標によって番号を返す関数（真ん中上から時計回りに1,2,3,4,5,6,7,8）
 int fing_place(double x, double y)
 {
-  double nx = x - 0.5;
-  double ny = -(y - 0.5);
+  double nx = x - 0.60;
+  double ny = -(y - 0.36);
   double rad = std::atan2(ny, nx);
   double deg = rad * 180.0 / 3.141592;
 
@@ -244,8 +258,9 @@ int main(int argc, char ** argv)
   auto node = rclcpp::Node::make_shared("pick_and_place", node_options);
 
   // MoveGroupInterfaceのデッドロックを防ぐため、スピン処理を別スレッドで走らせる
-  std::thread spin_thread([node]() { rclcpp::spin(node); });
   PickAndPlace controller(node);
+  std::thread spin_thread([node]() { rclcpp::spin(node); });
+  std::this_thread::sleep_for(std::chrono::seconds(1));
 
   // アプローチ・退避時の高さ
   const double LIFTING_HEIGHT = 0.3;
@@ -285,7 +300,7 @@ int main(int argc, char ** argv)
     double x_value = controller.get_received_x();
     double y_value = controller.get_received_y();
     int place = fing_place(x_value, y_value);
-    
+
     //2.色の識別
      controller.reset_color();
     RCLCPP_INFO(node->get_logger(), "Waiting for color data (/target_color_point)...");
@@ -346,28 +361,28 @@ int main(int argc, char ** argv)
     } else if (color_mode == 2) {
       // 【黃 (2.0): 追いかける】
       if (place == 6) {
-        mx -= 2; my -= 2;
+        mx -= 1; my -= 1;
         RCLCPP_INFO(node->get_logger(), "[追う] 左下");
       } else if (place == 7) {
-        mx -= 2; my -= 0;
+        mx -= 1; my -= 0;
         RCLCPP_INFO(node->get_logger(), "[追う] 左");
       } else if (place == 8) {
-        mx -= 2; my -= -2;
+        mx -= 1; my -= -1;
         RCLCPP_INFO(node->get_logger(), "[追う] 左上");
       } else if (place == 5) {
-        mx -= 0; my -= 2;
+        mx -= 0; my -= 1;
         RCLCPP_INFO(node->get_logger(), "[追う] 下");
       } else if (place == 1) {
-        mx -= 0; my -= -2;
+        mx -= 0; my -= -1;
         RCLCPP_INFO(node->get_logger(), "[追う] 上");
       } else if (place == 4) {
-        mx -= -2; my -= 2;
+        mx -= -1; my -= 1;
         RCLCPP_INFO(node->get_logger(), "[追う] 右下");
       } else if (place == 3) {
-        mx -= -2; my -= 0;
+        mx -= -1; my -= 0;
         RCLCPP_INFO(node->get_logger(), "[追う] 右");
       } else if (place == 2) {
-        mx -= -2; my -= -2;
+        mx -= -1; my -= -1;
         RCLCPP_INFO(node->get_logger(), "[追う] 右上");
       }
 
