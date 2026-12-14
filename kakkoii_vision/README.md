@@ -4,17 +4,27 @@
 
 ## 必要なライブラリ・フォント・カメラパッケージのインストール
 
-ターミナルのどのフォルダにいても実行できます。
+ターミナルのどのディレクトリにいても実行できます。
 
 * **USB カメラ配信パッケージ**（`ros-jazzy-v4l2-camera`）：USB Web カメラの映像を ROS 2 トピックとして配信するために使用します。
 * **日本語表示用フォント・画像処理ツール**（`python3-pil` / `fonts-noto-cjk`）：カメラ映像に日本語を表示するために使用します。
 * **MediaPipe / NumPy / OpenCV**（バージョン指定）：環境によるエラーや競合を防ぐため、動作が確認できているバージョンを指定して導入します。
+
 
 ```bash
 sudo apt update
 sudo apt install -y ros-jazzy-v4l2-camera python3-pil fonts-noto-cjk
 pip install "mediapipe<0.10.30" "numpy<2" "opencv-contrib-python<4.11" --break-system-packages
 ```
+## RealSenseのインストール
+
+ターミナルのホームディレクトリで実行してください
+
+```bash
+sudo apt update
+sudo apt install ros-jazzy-realsense2-camera ros-jazzy-cv-bridge
+```
+
 
 ## ビルド方法
 
@@ -47,7 +57,11 @@ ros2 run v4l2_camera v4l2_camera_node --ros-args -r /image_raw:=/camera/camera/c
 ```bash
 ros2 run v4l2_camera v4l2_camera_node --ros-args -p video_device:="/dev/video2" -r /image_raw:=/camera/camera/color/image_raw
 ```
-
+#### RealSenseで起動する場合
+```bash
+source /opt/ros/jazzy/setup.bash
+ros2 launch realsense2_camera rs_launch.py align_depth.enable:=true
+```
 ### 2. 送信（認識）ノードの起動
 
 1台のカメラ映像を共有するため、用途に合わせてどれか1つを起動してください。
