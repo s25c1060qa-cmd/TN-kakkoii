@@ -267,23 +267,7 @@ int main(int argc, char ** argv)
 
   // 連続実行用のメインループ
   while (rclcpp::ok()) {
-    // 1. 手の検知より先に、色 (/target_color_point) を検知するまで待機
-    controller.reset_color();
-    RCLCPP_INFO(node->get_logger(), "Waiting for color data (/target_color_point)...");
-    while (rclcpp::ok() && !controller.is_color_received()) {
-      std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    }
-
-    if (!rclcpp::ok()) {
-      break;
-    }
-
-    int color_mode = controller.get_received_color();
-    RCLCPP_INFO(
-      node->get_logger(), "Color detected: %d (%s)",
-      color_mode, (color_mode == 1) ? "赤: 逃げる" : "青: 追いかける");
-
-    // 2. 色が決まってから、手の座標 (/target_point) を検知するまで待機
+    // 1. 手の座標 (/target_point) を検知するまで待機
     controller.reset_command();
     RCLCPP_INFO(node->get_logger(), "Waiting for new target point data (/target_point)...");
     while (rclcpp::ok() && !controller.is_command_received()) {
@@ -297,6 +281,22 @@ int main(int argc, char ** argv)
     double x_value = controller.get_received_x();
     double y_value = controller.get_received_y();
     int place = fing_place(x_value, y_value);
+    
+    //2.色の識別
+     controller.reset_color();
+    RCLCPP_INFO(node->get_logger(), "Waiting for color data (/target_color_point)...");
+    while (rclcpp::ok() && !controller.is_color_received()) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+
+    if (!rclcpp::ok()) {
+      break;
+    }
+
+    int color_mode = controller.get_received_color();
+    RCLCPP_INFO(
+      node->get_logger(), "Color detected: %d (%s)",
+      color_mode, (color_mode == 1) ? "赤: 逃げる" : "青: 追いかける");
 
     // 3. 検知した色で分岐 (1: 逃げる, 2: 追いかける)
     if (color_mode == 1) {
@@ -340,7 +340,7 @@ int main(int argc, char ** argv)
         if (my < -2) { my = 1; } else { my = -1; }
       }
     } else if (color_mode == 2) {
-      // 【青 (2.0): 追いかける】
+      // 【黃 (2.0): 追いかける】
       if (place == 6) {
         mx -= 2; my -= 2;
         RCLCPP_INFO(node->get_logger(), "[追う] 左下");
