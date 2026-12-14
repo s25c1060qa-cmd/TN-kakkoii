@@ -299,7 +299,10 @@ TN-kakkoii/
 | `kakkoii_ros/launch/kakkoii_chase.launch.py` | 米澤慧師 (Keishi Yonezawa) |
 | `kakkoii_arm/src/pick_and_place_node.cpp` | 渡辺蓮 (Ren Watanabe)、米澤慧師 (Keishi Yonezawa) |
 | `kakkoii_arm`（上記以外）、`kakkoii_bringup`、`kakkoii_decision`、`kakkoii_escape`、`kakkoii_hand_detector` | 米澤慧師 (Keishi Yonezawa) |
-| `kakkoii_vision` | 各ファイル先頭の表記を参照 |
+| `kakkoii_vision/kakkoii_vision/color_mediapipe_publisher_realsense.py`、`kakkoii_vision/kakkoii_vision/block_mediapipe_publisher_realsense.py` | 山崎大成 (Taisei Yamazaki)、竹口昊汰 (Kota Takeguchi) |
+| `kakkoii_vision/kakkoii_vision/test_mediapipe_publisher_realsense.py`、`kakkoii_vision/kakkoii_vision/test_dual_receiver.py` | 山崎大成 (Taisei Yamazaki) |
+| `kakkoii_vision/kakkoii_vision/gomi/mediapipe_arm_controller.py`、`kakkoii_vision/kakkoii_vision/gomi/mediapipe_brock_arm_controller.py`、`kakkoii_vision/kakkoii_vision/gomi/test_mediapipe_publisher.py` | 山崎大成 (Taisei Yamazaki) |
+| `kakkoii_vision/kakkoii_vision/gomi/block_shape_detector.py`、`kakkoii_vision/kakkoii_vision/gomi/color_detector_publisher.py` | 竹口昊汰 (Kota Takeguchi) |
 
 このリポジトリは [Apache License 2.0](./LICENSE) のもとで公開されています。
 
