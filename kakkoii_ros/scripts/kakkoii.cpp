@@ -259,8 +259,8 @@ int main(int argc, char ** argv)
   auto node = rclcpp::Node::make_shared("pick_and_place", node_options);
 
   // MoveGroupInterfaceのデッドロックを防ぐため、スピン処理を別スレッドで走らせる
-  PickAndPlace controller(node);
   std::thread spin_thread([node]() { rclcpp::spin(node); });
+  PickAndPlace controller(node);
   std::this_thread::sleep_for(std::chrono::seconds(1));
 
   // アプローチ・退避時の高さ
@@ -278,7 +278,6 @@ int main(int argc, char ** argv)
   // ロボットの現在位置
   int dx = 0;
   int dy = 0;
-
   // 初期化動作
   controller.move_arm_to_named_pose("home");
   controller.move_gripper_angle(PickAndPlace::GRIPPER_OPEN);
@@ -348,16 +347,41 @@ int main(int argc, char ** argv)
       }
 
       if (mx > 1) {
-        if (mx > 2) { mx = -1; } else { mx = 1; }
+        if(mx > 2){
+          if(dy == 1){my = -1;
+          }else if(dy == -1) {my = 1;}
+        }
+        mx = 1;
       }
       if (mx < -1) {
-        if (mx < -2) { mx = 1; } else { mx = -1; }
+         if(mx < -2){
+          if(dy == 1){my = -1;
+          }else if(dy == -1) {my = 1;}
+        }
+        mx = -1;
       }
       if (my > 1) {
-        if (my > 2) { my = -1; } else { my = 1; }
+        if(my > 2){
+          if(dx == 1){mx = -1;
+          }else if(dx == -1) {mx = 1;}
+        } 
+        my = 1; 
       }
       if (my < -1) {
-        if (my < -2) { my = 1; } else { my = -1; }
+        if(my < -2){
+          if(dx == 1){mx = -1;
+          }else if(dx == -1) {mx = 1;}
+        }
+        my = -1;  
+      }
+      
+      if((mx == dx) && (my == dy)){
+        if((dx == 1) && (dy ==0)) my = 1;
+        if((dx == -1) && (dy ==0)) my = -1;
+        if((dx == 0) && (dy ==1)) mx =1;
+        if((dx == 0) && (dy ==-1)) mx =-1;
+        if((dy ==1 || dy == -1 ) && dx == 1)mx = -1;
+        if((dy ==1 || dy == -1 ) && dx == -1)mx = 1;
       }
     } else if (color_mode == 2) {
       // 【黃 (2.0): 追いかける】
@@ -397,7 +421,7 @@ int main(int argc, char ** argv)
     controller.move_place(dx, dy, 1);
     controller.move_gripper_angle(PickAndPlace::GRIPPER_GRASP);
     controller.move_place(dx, dy, 0);
-
+    
     // 5. プレース動作（移動先 mx, my に移動して置く）
     controller.move_place(mx, my, 0);
     controller.move_place(mx, my, 1);
