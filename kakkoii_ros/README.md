@@ -18,9 +18,35 @@
 | `/target_color_point` | `geometry_msgs/msg/Point` | `z` に色の番号（`1.0`=赤、`2.0`=青）。`x`, `y` は使わない |
 | `/target_point` | `geometry_msgs/msg/Point` | `x`, `y` に手の画像内座標（0.0〜1.0、左上が原点） |
 
-送信元は `kakkoii_vision` の `color_mediapipe_publisher_realsense` と `test_mediapipe_publisher_realsense` です。
+送信元は `kakkoii_vision` の `color_mediapipe_publisher_realsense` と `finger_mediapipe_publisher_realsense` です。
 
 ## 起動
+
+### まとめて起動する
+
+`kakkoii_all.launch.py` は、ロボット（Gazebo または実機）・このパッケージの `kakkoii`・カメラ・`kakkoii_vision` の色識別と手の認識を、ターミナル 1 つでまとめて起動します。
+
+```bash
+# Gazebo の場合
+ros2 launch kakkoii_ros kakkoii_all.launch.py use_gazebo:=true
+
+# 実機の場合（先に sudo chmod 666 /dev/ttyUSB0 を実行しておく）
+ros2 launch kakkoii_ros kakkoii_all.launch.py
+```
+
+| 引数 | 既定値 | 内容 |
+|---|---|---|
+| `use_gazebo` | `false` | `true`：Gazebo で動かす／`false`：実機で動かす |
+| `camera` | `usb` | `usb`：USB カメラ／`realsense`：RealSense／`none`：カメラを起動しない |
+| `video_device` | `/dev/video0` | USB カメラのデバイス名（`camera:=usb` のときだけ使う） |
+| `port_name` | `/dev/ttyUSB0` | 実機をつないでいるポート（実機のときだけ使う） |
+| `start_delay` | `3.0` | コントローラの起動後、`kakkoii` を起動するまで待つ秒数 |
+
+`kakkoii` は、ロボット側のコントローラ（`joint_state_controller`、`crane_x7_arm_controller`、`crane_x7_gripper_controller`）の起動が終わってから起動します。
+
+### このパッケージのノードだけ起動する
+
+ロボットを別のターミナルで起動してから実行します。
 
 ```bash
 # Gazebo の場合（実機では use_sim_time:=true を外す）
