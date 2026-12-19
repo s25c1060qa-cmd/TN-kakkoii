@@ -127,7 +127,49 @@ colcon build --symlink-install --packages-up-to kakkoii_bringup kakkoii_hand_det
 
 ターミナルを開くたびに `source ~/ros2_ws/install/setup.bash` を実行してください。
 
-### 1. ロボットの起動（どちらか一方）
+### まとめて起動する（おすすめ）
+
+ロボット・メインプログラム・カメラ・色識別・手の認識を、ターミナル 1 つでまとめて起動します。
+
+- **Gazebo の場合**
+  ```bash
+  ros2 launch kakkoii_ros kakkoii_all.launch.py use_gazebo:=true
+  ```
+- **実機の場合**
+  ```bash
+  sudo chmod 666 /dev/ttyUSB0
+  ros2 launch kakkoii_ros kakkoii_all.launch.py
+  ```
+
+ロボット側のコントローラの起動が終わると、自動でメインプログラムが起動します。
+アームがホーム姿勢 → ピック位置の上空へ移動し、`Waiting for new target point data (/target_point)...` と出たら準備完了です。
+色識別と手の認識のウィンドウも自動で開きます。終了するときは、ターミナルで `Ctrl+C` を 1 回押します。
+
+必要に応じて、コマンドの後ろに次の引数を付けます。
+
+| 引数 | 既定値 | 内容 |
+|---|---|---|
+| `use_gazebo` | `false` | `true`：Gazebo で動かす／`false`：実機で動かす |
+| `camera` | `usb` | `usb`：USB カメラ／`realsense`：RealSense／`none`：カメラを起動しない |
+| `video_device` | `/dev/video0` | USB カメラのデバイス名（`camera:=usb` のときだけ使う） |
+| `port_name` | `/dev/ttyUSB0` | 実機をつないでいるポート（実機のときだけ使う） |
+| `start_delay` | `3.0` | コントローラの起動後、メインプログラムを起動するまで待つ秒数 |
+
+```bash
+# 例：実機で、2 台目のカメラ（/dev/video2）を使う
+ros2 launch kakkoii_ros kakkoii_all.launch.py video_device:=/dev/video2
+
+# 例：Gazebo で、カメラをつながずに起動する
+ros2 launch kakkoii_ros kakkoii_all.launch.py use_gazebo:=true camera:=none
+```
+
+アームの最初の動きが失敗する場合は、`start_delay:=5.0` のように待ち時間を長くしてください。
+
+### 個別に起動する場合
+
+動作確認などで 1 つずつ起動したいときは、ターミナルを分けて次の順に起動します。
+
+#### 1. ロボットの起動（どちらか一方）
 
 - **Gazebo の場合**
   ```bash
@@ -139,7 +181,7 @@ colcon build --symlink-install --packages-up-to kakkoii_bringup kakkoii_hand_det
   ros2 launch crane_x7_examples demo.launch.py port_name:=/dev/ttyUSB0
   ```
 
-### 2. メインプログラムの起動
+#### 2. メインプログラムの起動
 
 ```bash
 # Gazebo の場合は use_sim_time:=true を付ける（実機では付けない）
@@ -148,7 +190,7 @@ ros2 launch kakkoii_ros kakkoii.launch.py use_sim_time:=true
 
 アームがホーム姿勢 → ピック位置の上空へ移動し、`Waiting for new target point data (/target_point)...` と出たら準備完了です。
 
-### 3. カメラの起動
+#### 3. カメラの起動
 
 ```bash
 ros2 run v4l2_camera v4l2_camera_node --ros-args -r /image_raw:=/camera/camera/color/image_raw
@@ -156,7 +198,7 @@ ros2 run v4l2_camera v4l2_camera_node --ros-args -r /image_raw:=/camera/camera/c
 
 2 台目のカメラ（例：`/dev/video2`）を使う場合は `-p video_device:="/dev/video2"` を追加します。
 
-### 4. 色識別と手の認識を起動（2 つとも起動）
+#### 4. 色識別と手の認識を起動（2 つとも起動）
 
 ```bash
 # ターミナルA：ブロックの色識別
@@ -165,12 +207,12 @@ ros2 run kakkoii_vision color_mediapipe_publisher_realsense
 
 ```bash
 # ターミナルB：手（人差し指）の認識
-ros2 run kakkoii_vision test_mediapipe_publisher_realsense
+ros2 run kakkoii_vision finger_mediapipe_publisher_realsense
 ```
 
 それぞれカメラのウィンドウが開きます。ウィンドウ上で `q` を押すと終了します。
 
-### 5. トピックの確認（任意）
+#### 5. トピックの確認（任意）
 
 ```bash
 ros2 run kakkoii_vision test_dual_receiver
@@ -178,7 +220,7 @@ ros2 run kakkoii_vision test_dual_receiver
 
 ### カメラなしで動作確認する場合
 
-手順 3・4 の代わりに、色と手の位置を手動で送れます。
+色と手の位置を手動で送れます。まとめて起動する場合は `camera:=none` を付けて起動し、個別に起動する場合は手順 3・4 を飛ばして、別のターミナルで次を実行します。
 
 ```bash
 # 手が画面の左にある
@@ -227,6 +269,7 @@ TN-kakkoii/
 ├── kakkoii_ros/                     # 統合版メインプログラム（C++）
 │   ├── scripts/kakkoii.cpp          # 色＋手の位置で分岐してピック＆プレース
 │   ├── scripts/kakkoii_chase.cpp    # 手を追いかける版（旧・青ブロック用）
+│   ├── launch/kakkoii_all.launch.py # ロボット・カメラ・画像処理もまとめて起動
 │   ├── launch/kakkoii.launch.py / kakkoii_chase.launch.py
 │   ├── CMakeLists.txt / package.xml
 │   ├── README.md
