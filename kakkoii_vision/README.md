@@ -4,7 +4,7 @@
 
 ## デモ
 
-https://github.com/user-attachments/assets/500d9dcf-3de1-41a2-970f-4cded638cbf5
+
 
 ## 必要なライブラリ・フォント・カメラパッケージのインストール
 
