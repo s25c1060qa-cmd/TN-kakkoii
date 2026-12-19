@@ -8,6 +8,7 @@ CRANE-X7 と MediaPipe / OpenCV を連携させ、**ブロックの色**と**人
 - **青ブロック（必要なもの）**：手に**近づける**
 
 ## デモ
+ <img src="https://youtu.be/6AZgOsS_1hM?si=zbWL-YxNKhXolIwM" alt="kakkoii_all.launch.py" width="650">
 https://youtu.be/6AZgOsS_1hM?si=zbWL-YxNKhXolIwM
 
 
