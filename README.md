@@ -8,6 +8,7 @@ CRANE-X7 と MediaPipe / OpenCV を連携させ、**ブロックの色**と**人
 - **青ブロック（必要なもの）**：手に**近づける**
 
 ## デモ
+https://github.com/user-attachments/assets/f05032db-f7c2-451d-8a4f-bd1021e11d02
 https://youtu.be/6AZgOsS_1hM?si=zbWL-YxNKhXolIwM
 
 
