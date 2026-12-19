@@ -57,11 +57,6 @@ flowchart LR
 |---|---|---|---|
 | `kakkoii_ros` | C++ | **統合版のメインプログラム**。色と手の位置を受け取り、置き場所を決めてピック＆プレースする | [README](./kakkoii_ros/README.md) |
 | `kakkoii_vision` | Python | カメラ映像から色・手・ブロックを検出して送信する（受信確認用ノードも含む） | [README](./kakkoii_vision/README.md) |
-| `kakkoii_hand_detector` | Python | カメラ映像から人差し指の先端を検出する | [README](./kakkoii_hand_detector/README.md) |
-| `kakkoii_decision` | Python | 手の位置から置く位置を決める | [README](./kakkoii_decision/README.md) |
-| `kakkoii_arm` | C++ | `/place_target` を受けてピック＆プレース | [README](./kakkoii_arm/README.md) |
-| `kakkoii_escape` | C++ | 手からアームが逃げ回る `escape` ／手を追いかける `chase` | [README](./kakkoii_escape/README.md) |
-| `kakkoii_bringup` | － | `kakkoii_arm` と `kakkoii_decision` をまとめて起動する launch と設定 | [README](./kakkoii_bringup/README.md) |
 
 ## 動作環境
 
@@ -118,8 +113,6 @@ cd ~/ros2_ws
 colcon build --symlink-install --packages-select kakkoii_ros kakkoii_vision
 source ~/ros2_ws/install/setup.bash
 ```
-
-`kakkoii_arm` / `kakkoii_decision` / `kakkoii_escape` なども使う場合は、次のようにビルドします。
 
 ```bash
 colcon build --symlink-install --packages-up-to kakkoii_bringup kakkoii_hand_detector kakkoii_escape
@@ -285,11 +278,6 @@ TN-kakkoii/
 │   │   └── ...（旧版・テスト用ノード）
 │   ├── samples/
 │   └── setup.py / package.xml / README.md
-├── kakkoii_hand_detector/           # 手の認識
-├── kakkoii_decision/                # 置く位置の判断
-├── kakkoii_arm/                     # ピック＆プレース
-├── kakkoii_escape/                  # 手から逃げる escape ／手を追いかける chase
-└── kakkoii_bringup/                 # arm と decision をまとめて起動
 ```
 
 ## 開発メンバー
@@ -320,7 +308,6 @@ TN-kakkoii/
 | `kakkoii_ros/scripts/kakkoii_chase.cpp` | 米澤慧師 (Keishi Yonezawa)、渡辺蓮 (Ren Watanabe) |
 | `kakkoii_ros/launch/kakkoii_chase.launch.py` | 米澤慧師 (Keishi Yonezawa) |
 | `kakkoii_arm/src/pick_and_place_node.cpp` | 渡辺蓮 (Ren Watanabe)、米澤慧師 (Keishi Yonezawa) |
-| `kakkoii_arm`（上記以外）、`kakkoii_bringup`、`kakkoii_decision`、`kakkoii_escape`、`kakkoii_hand_detector` | 米澤慧師 (Keishi Yonezawa) |
 | `kakkoii_vision/kakkoii_vision/color_mediapipe_publisher_realsense.py`、`kakkoii_vision/kakkoii_vision/block_mediapipe_publisher_realsense.py` | 山崎大成 (Taisei Yamazaki)、竹口昊汰 (Kota Takeguchi) |
 | `kakkoii_vision/kakkoii_vision/test_mediapipe_publisher_realsense.py`、`kakkoii_vision/kakkoii_vision/test_dual_receiver.py` | 山崎大成 (Taisei Yamazaki) |
 | `kakkoii_vision/kakkoii_vision/gomi/mediapipe_arm_controller.py`、`kakkoii_vision/kakkoii_vision/gomi/mediapipe_brock_arm_controller.py`、`kakkoii_vision/kakkoii_vision/gomi/test_mediapipe_publisher.py` | 山崎大成 (Taisei Yamazaki) |
